@@ -194,7 +194,7 @@ export function validateCartAction(user: UserPrefs, dish: Dish, cartTotal: numbe
       { label: "Database", value: "MySQL + Flyway" },
     ],
     stack: ["Java", "Spring Boot", "React", "MySQL", "JWT", "Razorpay", "PDFBox"],
-    repoUrl: "https://github.com/spacecoder111",
+    repoUrl: "https://github.com/spacecoder111/jobconnect",
     liveUrl:
       process.env.NEXT_PUBLIC_JOBCONNECT_LIVE_URL ||
       "https://jobconnect-jade.vercel.app",
