@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
@@ -102,7 +103,7 @@ export default async function ProjectDetailPage({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded bg-accent-bg px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-85"
               >
                 Open live demo
                 <ArrowUpRight className="h-4 w-4" />
@@ -112,7 +113,7 @@ export default async function ProjectDetailPage({
               href={project.repoUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+              className="inline-flex items-center gap-1.5 rounded border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink"
             >
               <Github className="h-4 w-4" />
               View source code
@@ -122,6 +123,25 @@ export default async function ProjectDetailPage({
             <p className="mt-3 text-xs text-ink-muted">{project.hostNote}</p>
           )}
         </header>
+
+        {/* Real Product Screenshot */}
+        {project.screenshot && (
+          <figure className="mt-10">
+            <div className="overflow-hidden rounded border border-line bg-surface">
+              <Image
+                src={project.screenshot.src}
+                alt={project.screenshot.alt}
+                width={1280}
+                height={800}
+                priority
+                className="block h-auto w-full"
+              />
+            </div>
+            <figcaption className="mt-2 font-tech text-[11px] text-ink-muted">
+              {project.screenshot.caption}
+            </figcaption>
+          </figure>
+        )}
 
         {/* Summary metrics row */}
         <section className="grid grid-cols-2 gap-4 border-b border-line py-8 sm:grid-cols-4">
@@ -197,7 +217,7 @@ export default async function ProjectDetailPage({
           </div>
 
           <aside className="min-w-0 space-y-6 md:col-span-5">
-            <div className="rounded-lg border border-line bg-surface p-5">
+            <div className="rounded border border-line bg-surface p-5">
               <h3 className="font-tech text-[11px] uppercase tracking-wider text-ink-muted">
                 Key highlights
               </h3>
@@ -208,7 +228,7 @@ export default async function ProjectDetailPage({
               </ul>
             </div>
 
-            <div className="rounded-lg border border-line bg-surface p-5">
+            <div className="rounded border border-line bg-surface p-5">
               <h3 className="font-tech text-[11px] uppercase tracking-wider text-ink-muted">
                 Stack
               </h3>
@@ -220,7 +240,7 @@ export default async function ProjectDetailPage({
             {relatedNote && (
               <Link
                 href={`/writing/${relatedNote.slug}`}
-                className="block rounded-lg border border-line bg-surface-sub/60 p-5 transition-colors hover:border-accent"
+                className="block rounded border border-line bg-surface-sub/60 p-5 transition-colors hover:border-ink"
               >
                 <p className="font-tech text-[11px] uppercase tracking-wider text-accent">
                   Related engineering note

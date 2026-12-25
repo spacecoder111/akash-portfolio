@@ -29,6 +29,7 @@ export interface ProjectItem {
   stack: string[];
   repoUrl: string;
   liveUrl: string | null;
+  screenshot?: { src: string; alt: string; caption: string };
   snippet: {
     file: string;
     endpoint: string;
@@ -153,6 +154,11 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl:
       process.env.NEXT_PUBLIC_AURA_LIVE_URL ||
       "https://aura-agentic-rag-production.up.railway.app",
+    screenshot: {
+      src: "/projects/aura.png",
+      alt: "AURA Assistant workspace showing document upload dropzone, Tesseract OCR indicator, and KB/General mode toggle",
+      caption: "Live app screenshot — Aura Assistant (Railway)",
+    },
     snippet: {
       file: "graph/workflow.py",
       endpoint: "POST /api/chat",
@@ -279,6 +285,11 @@ return repo.findBySignature(sig)
     liveUrl:
       process.env.NEXT_PUBLIC_TWIGGY_LIVE_URL ||
       "https://twiggy-genie-production-6effde9e.up.railway.app/",
+    screenshot: {
+      src: "/projects/twiggy-genie.png",
+      alt: "Twiggy Genie restaurants catalog showing Bengaluru dietary filters, cuisine tags, ETAs, and diet-fit dish counts",
+      caption: "Live app screenshot — Twiggy Genie catalog (Railway)",
+    },
     snippet: {
       file: "guardrails/orderPolicy.ts",
       endpoint: "POST /mcp",
@@ -342,6 +353,11 @@ return repo.findBySignature(sig)
     liveUrl:
       process.env.NEXT_PUBLIC_JOBCONNECT_LIVE_URL ||
       "https://jobconnect-jade.vercel.app",
+    screenshot: {
+      src: "/projects/jobconnect.png",
+      alt: "JobConnect landing page showing ATS resume scoring, live job feed, and career SaaS features",
+      caption: "Live app screenshot — JobConnect (Vercel)",
+    },
     snippet: {
       file: "RazorpayWebhookController.java",
       endpoint: "POST /api/webhooks/razorpay",
