@@ -118,6 +118,9 @@ export default async function ProjectDetailPage({
               View source code
             </a>
           </div>
+          {project.hostNote && (
+            <p className="mt-3 text-xs text-ink-muted">{project.hostNote}</p>
+          )}
         </header>
 
         {/* Summary metrics row */}
@@ -162,6 +165,15 @@ export default async function ProjectDetailPage({
               </h2>
               <p className="mt-2.5 text-base leading-[1.75] text-ink-secondary">
                 {project.hardDecision}
+              </p>
+            </div>
+
+            <div>
+              <h2 className="font-tech text-xs uppercase tracking-wider text-accent">
+                Why I wouldn&apos;t build it this way again
+              </h2>
+              <p className="mt-2.5 text-base leading-[1.75] text-ink-secondary">
+                {project.rethink}
               </p>
             </div>
 
@@ -236,6 +248,28 @@ export default async function ProjectDetailPage({
             <ArchitectureViewer slug={project.slug} />
           </div>
         </section>
+
+        {/* Local Sandbox Terminal Trace (for projects in development without live deploy) */}
+        {project.localTrace && (
+          <section className="border-b border-line py-12">
+            <p className="font-tech text-xs uppercase tracking-wider text-accent">
+              Local run walkthrough
+            </p>
+            <p className="mt-1 text-sm text-ink-secondary">
+              Illustrative trace showing how crash deduplication, AST slicing, and the air-gapped Docker sandbox run locally.
+            </p>
+            <div className="mt-4 overflow-hidden rounded-lg border border-line bg-[#161816]">
+              <div className="border-b border-white/10 px-4 py-2 font-tech text-[11px] text-[#a7ada3]">
+                {project.localTrace.label}
+              </div>
+              <div className="overflow-x-auto p-5">
+                <pre className="font-code text-xs leading-[1.75] text-[#e7e9e3]">
+                  <code>{project.localTrace.commands}</code>
+                </pre>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Core Code Snippet */}
         <section className="border-b border-line py-12">

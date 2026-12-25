@@ -70,6 +70,37 @@ export default async function WritingPostPage({
           </p>
         </header>
 
+        {post.comparison && (
+          <div className="mt-10 grid gap-4 rounded-lg border border-line bg-surface p-5 sm:grid-cols-2">
+            <div>
+              <p className="font-tech text-[11px] uppercase tracking-wider text-ink-muted">
+                {post.comparison.beforeLabel}
+              </p>
+              <ol className="mt-3 space-y-1.5 text-xs text-ink-secondary">
+                {post.comparison.beforeSteps.map((step, i) => (
+                  <li key={step} className="flex items-start gap-2">
+                    <span className="font-tech text-ink-muted">{i + 1}.</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="border-t border-line pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+              <p className="font-tech text-[11px] uppercase tracking-wider text-accent">
+                {post.comparison.afterLabel}
+              </p>
+              <ol className="mt-3 space-y-1.5 text-xs text-ink">
+                {post.comparison.afterSteps.map((step, i) => (
+                  <li key={step} className="flex items-start gap-2">
+                    <span className="font-tech text-accent">{i + 1}.</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        )}
+
         <div className="mt-10 space-y-10">
           {post.sections.map((section) => (
             <section key={section.heading}>

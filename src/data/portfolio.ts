@@ -17,8 +17,13 @@ export interface ProjectItem {
   problem: string;
   approach: string;
   hardDecision: string;
+  rethink: string;
+  tradeoffQuote: string;
   improveNext: string;
   outcome: string;
+  outcomeLine: string;
+  hostNote?: string;
+  localTrace?: { label: string; commands: string };
   highlights: string[];
   metrics: ProjectMetric[];
   stack: string[];
@@ -51,6 +56,12 @@ export interface JournalPost {
   date: string;
   readTime: string;
   projectSlug: "aura" | "twiggy-genie" | "jobconnect" | "auto-sre";
+  comparison?: {
+    beforeLabel: string;
+    beforeSteps: string[];
+    afterLabel: string;
+    afterSteps: string[];
+  };
   sections: {
     heading: string;
     body: string[];
@@ -116,10 +127,15 @@ export const PROJECTS: ProjectItem[] = [
       "I built AURA with a 7-stage Corrective RAG pipeline spanning intent routing, hybrid BM25 + dense vector retrieval fused with Reciprocal Rank Fusion (RRF), MMR diversity re-ranking, page-level OCR fallback for scanned PDFs, and streamed execution traces.",
     hardDecision:
       "Keeping OCR isolated at the page level rather than running it blindly across every PDF. Native-text pages stay fast and clean, while scanned pages automatically fall back to Tesseract extraction.",
+    rethink:
+      "For v1 I paired SQLite with local ChromaDB so the entire app fits inside one Docker image with zero external dependencies. If I built it for multi-tenant teams again, I'd start on PostgreSQL + pgvector so metadata filtering, workspace isolation, and backups live in one transactional store.",
+    tradeoffQuote: "Trade-off: SQLite + ChromaDB for single-container v1 instead of Postgres + pgvector.",
     improveNext:
       "Publish reproducible scores from the built-in 6-case evaluation suite (Recall@5, citation accuracy, and P50/P95 latency comparing hybrid vs vector-only search) once the benchmark dataset is frozen.",
     outcome:
       "23 automated pytest tests running in GitHub Actions CI, with frontend and backend packaged inside a single Docker image.",
+    outcomeLine: "23 automated pytest tests · 7-stage Corrective RAG · BM25 + RRF",
+    hostNote: "Hosted on Railway — first request may take a few seconds if the container wakes from sleep.",
     highlights: [
       "Hybrid BM25 and vector search fused via Reciprocal Rank Fusion (RRF) with MMR re-ranking.",
       "7-stage Corrective RAG pipeline from intent analysis through citation verification.",
@@ -169,10 +185,28 @@ graph.add_conditional_edges("route", self.route_edge, {
       "I separated the system into two planes: a Java 21 / Spring Boot 3.4 control plane that deduplicates crash storms using SHA-256 hashes over normalized stack frames, and a Python 3.11 / LangGraph worker that slices AST context, proposes unified diffs, and verifies patches inside an air-gapped Docker container.",
     hardDecision:
       "Choosing deterministic AST slicing over vector search for crash context. When a stack trace already names the exact function, pulling the enclosing definition and 1-hop helpers cuts prompt noise and reduces hallucinated imports.",
+    rethink:
+      "Running separate Java Spring Boot and Python FastAPI services teaches clean control-plane boundaries, but adds deployment friction for an indie prototype. For a solo v1, I'd collapse ingestion into a single worker queue until incident volume genuinely justifies two runtimes.",
+    tradeoffQuote: "Trade-off: Split Java + Python planes over a single service for cleaner isolation.",
     improveNext:
-      "Complete live end-to-end benchmark runs against the 6 seeded crash scenarios and record a demo walkthrough showing stack trace to verified PR.",
+      "Complete live end-to-end benchmark runs against the 6 seeded crash scenarios and record a 30-second video walkthrough showing stack trace to verified PR.",
     outcome:
-      "Implemented architecture across control plane, AST slicer, Docker sandbox (network=none, 512MB RAM, 1 CPU, cap_drop=ALL), and 6-bug evaluation harness. Live demo deployment is still in progress.",
+      "Implemented architecture across control plane, AST slicer, Docker sandbox (network=none, 512MB RAM, 1 CPU, cap_drop=ALL), and 6-bug evaluation harness. Running locally via Docker.",
+    outcomeLine: "SHA-256 crash dedup · AST slicer · Air-gapped Docker sandbox",
+    localTrace: {
+      label: "Local workflow format (Docker sandbox)",
+      commands: `$ POST /api/v1/incidents  [KeyError: 'discount_rate']
+  -> sig = sha256("repo|KeyError|billing.py:apply_tax")
+  -> duplicate events collapsed (200 OK · 1 active incident)
+
+$ worker: ast_slicer.extract("billing.py", line=42, depth=1)
+  -> pulled apply_tax() + 1-hop helper lookup_rate()
+
+$ sandbox: docker run --network=none --memory=512m --cpus=1 --cap-drop=ALL
+  -> git apply patch.diff (path-traversal check passed)
+  -> pytest tests/test_billing.py  [exit 0]
+  -> DRY_RUN_PR=true  diff ready for review`,
+    },
     highlights: [
       "SHA-256 crash-storm deduplication collapses repeated 500s into one tracked incident.",
       "AST slicer pulls enclosing functions and 1-hop helpers instead of noisy vector RAG.",
@@ -219,10 +253,15 @@ return repo.findBySignature(sig)
       "I built a remote Model Context Protocol (MCP) server in TypeScript and Node.js exposing typed, authenticated ordering tools across 3,000 dishes in 6 Indian cities. Every safety check runs inside deterministic application code before mutating cart state.",
     hardDecision:
       "Decoupling policy validation completely from the LLM layer. Even if a model suggests an unsafe item, the cart mutation handler blocks allergen conflicts, dietary mismatches, and unconfirmed high-value orders.",
+    rethink:
+      "Keeping the 3,000-dish catalog inside an in-memory TypeScript store keeps latency near zero and demos simple, but prevents concurrent inventory updates or full-text typo tolerance. Next time I'd back catalog queries with SQLite FTS5 or Postgres right from the start.",
+    tradeoffQuote: "Trade-off: Deterministic policy engine in TS instead of prompt-only safety rules.",
     improveNext:
       "Add real user session persistence and expand multi-turn evaluation scenarios beyond the initial 40 intents.",
     outcome:
       "40/40 deterministic evaluation scenarios passed with zero constraint violations in the non-LLM engine.",
+    outcomeLine: "40/40 deterministic scenarios · 0 violations · 3,000 dishes",
+    hostNote: "Hosted on Railway — allow a few seconds on first load if the service is waking up.",
     highlights: [
       "40/40 deterministic evaluation scenarios passed with zero constraint violations.",
       "Remote MCP server with typed, authenticated tools across 3,000 dishes in 6 Indian cities.",
@@ -278,10 +317,14 @@ return repo.findBySignature(sig)
       "Built with Java, Spring Boot, MySQL (Flyway-migrated), and React. Implements short-lived in-memory access tokens paired with rotating HttpOnly refresh cookies, hashed email OTP verification, RBAC, rate limiting, a TF-IDF PDF résumé analyzer, and constant-time Razorpay HMAC webhook handling with row locking.",
     hardDecision:
       "Keeping the ATS analyzer deterministic using Java TF-IDF and Apache PDFBox rather than forcing an LLM call on every upload. Scans stay fast, predictable, and work with zero API spend.",
+    rethink:
+      "TF-IDF handles keyword overlap reliably with zero cost, yet misses semantic synonyms (e.g., 'Postgres' vs 'relational database'). If I revisit this, I'd keep TF-IDF as the baseline score and add optional opt-in embedding similarity rather than replacing it blindly.",
+    tradeoffQuote: "Trade-off: Zero-cost Java TF-IDF ATS scoring over per-upload LLM calls.",
     improveNext:
       "Add OpenAPI schema documentation previews and expand automated Spring MockMvc integration tests around token rotation edge cases.",
     outcome:
       "Deployed end-to-end with Vercel frontend, Dockerized Spring Boot backend, and MySQL-compatible cloud database.",
+    outcomeLine: "JWT + rotating refresh cookies · Idempotent Razorpay webhooks · TF-IDF ATS",
     highlights: [
       "JWT auth with rotating refresh tokens, hashed email OTP, RBAC, and IP rate limiting.",
       "TF-IDF résumé analyzer using Apache PDFBox extraction and OpenPDF exports.",
@@ -388,6 +431,12 @@ export const JOURNAL_POSTS: JournalPost[] = [
     date: "2026",
     readTime: "4 min read",
     projectSlug: "aura",
+    comparison: {
+      beforeLabel: "Before (blind extraction)",
+      beforeSteps: ["Uploaded PDF", "Native text parser", "Empty string on scan", "Garbage chunks indexed", "Unreliable citation"],
+      afterLabel: "After (page-level fallback)",
+      afterSteps: ["Uploaded PDF", "Per-page text check", "Clean -> native | Scan -> OCR", "BM25 + vector + RRF + MMR", "Verified page citation"],
+    },
     sections: [
       {
         heading: "What failed",
@@ -424,6 +473,12 @@ export const JOURNAL_POSTS: JournalPost[] = [
     date: "2026",
     readTime: "4 min read",
     projectSlug: "twiggy-genie",
+    comparison: {
+      beforeLabel: "Before (prompt-only rules)",
+      beforeSteps: ["User prompt", "LLM system prompt", "Indirect prompt injection", "Unsafe dish added to cart"],
+      afterLabel: "After (application guardrail)",
+      afterSteps: ["User prompt", "Typed MCP tool call", "Deterministic TS policy check", "Blocked or explicitly confirmed"],
+    },
     sections: [
       {
         heading: "The prompt-only trap",
@@ -461,6 +516,12 @@ if (total + dish.price > user.highValueThreshold) {
     date: "2026",
     readTime: "3 min read",
     projectSlug: "jobconnect",
+    comparison: {
+      beforeLabel: "Before (naive webhook)",
+      beforeSteps: ["Razorpay retry arrives", "No event deduplication", "Concurrent update race", "Duplicate capture risk"],
+      afterLabel: "After (3-layer protection)",
+      afterSteps: ["Constant-time HMAC check", "webhook_events lookup", "Pessimistic row lock", "Single idempotent capture"],
+    },
     sections: [
       {
         heading: "Webhooks retry by design",

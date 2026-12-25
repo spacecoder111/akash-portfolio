@@ -49,12 +49,16 @@ export function WorksSection() {
                   </Link>
                 </h3>
 
+                <p className="font-tech mt-2.5 text-xs font-medium text-accent">
+                  {project.outcomeLine}
+                </p>
+
                 <p className="mt-3 text-base leading-[1.65] text-ink-secondary">
                   {project.tagline}
                 </p>
 
-                <p className="mt-4 text-sm leading-[1.7] text-ink-secondary">
-                  {project.outcome}
+                <p className="mt-3 border-l-2 border-line-strong pl-3 text-xs leading-relaxed text-ink-muted">
+                  {project.tradeoffQuote}
                 </p>
 
                 <p className="font-tech mt-5 text-xs text-ink-muted">
