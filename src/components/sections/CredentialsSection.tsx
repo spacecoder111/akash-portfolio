@@ -9,7 +9,7 @@ export function CredentialsSection() {
   return (
     <section
       id="credentials"
-      className="mx-auto max-w-[1200px] border-t border-line px-5 py-20 sm:px-8 sm:py-28"
+      className="mx-auto max-w-[1040px] border-t border-line px-5 py-16 sm:px-8 sm:py-24"
     >
       <div className="grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-5">

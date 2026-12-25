@@ -15,42 +15,43 @@
   --color-accent-bg: var(--bg-accent);
   --color-accent-soft: var(--bg-accent-soft);
 
-  --font-sans: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
-  --font-code: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+/* Option B default: Crisp Editorial Light Mode */
 :root {
   color-scheme: light;
-  --bg-paper: #f8f7f4;
+  --bg-paper: #f9f9f7;
   --bg-surface: #ffffff;
-  --bg-surface-sub: #f0efe9;
-  --fg-ink: #191a18;
-  --fg-secondary: #565954;
-  --fg-muted: #767a73;
-  --bd-line: #e3e3dc;
-  --bd-strong: #c9cac1;
-  --fg-accent: #175c46;
-  --bg-accent: #175c46;
-  --bg-accent-soft: rgba(23, 92, 70, 0.08);
-  --dot-color: #d5d5cc;
+  --bg-surface-sub: #f1f1ed;
+  --fg-ink: #111110;
+  --fg-secondary: #4e4e4a;
+  --fg-muted: #70706b;
+  --bd-line: #e4e4de;
+  --bd-strong: #c8c8c0;
+  --fg-accent: #1d4ed8;
+  --bg-accent: #111110;
+  --bg-accent-soft: rgba(29, 78, 216, 0.08);
+  --dot-color: #d4d4cc;
 }
 
+/* Option A alternate: True Neutral High-Contrast Dark Mode */
 .dark {
   color-scheme: dark;
-  --bg-paper: #111210;
-  --bg-surface: #1b1d19;
-  --bg-surface-sub: #232620;
-  --fg-ink: #f2f2ed;
-  --fg-secondary: #b0b4ab;
-  --fg-muted: #82877d;
-  --bd-line: #30332d;
-  --bd-strong: #454940;
-  --fg-accent: #9ed9b9;
-  --bg-accent: #9ed9b9;
-  --bg-accent-soft: rgba(158, 217, 185, 0.11);
-  --dot-color: #363a33;
+  --bg-paper: #0a0a0a;
+  --bg-surface: #121212;
+  --bg-surface-sub: #19191b;
+  --fg-ink: #fafafa;
+  --fg-secondary: #a1a1aa;
+  --fg-muted: #71717a;
+  --bd-line: #242427;
+  --bd-strong: #3f3f46;
+  --fg-accent: #60a5fa;
+  --bg-accent: #fafafa;
+  --bg-accent-soft: rgba(96, 165, 250, 0.12);
+  --dot-color: #2c2c30;
 }
 
 html {
@@ -76,23 +77,19 @@ html {
 body {
   background-color: var(--bg-paper);
   color: var(--fg-ink);
-  font-family: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-.font-editorial {
-  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
-}
-
 .font-tech {
-  font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
 
 .font-code {
-  font-family: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 .diagram-dots {
@@ -100,14 +97,13 @@ body {
   background-size: 18px 18px;
 }
 
-/* Visible accessible focus ring */
 :focus-visible {
   outline: 2px solid var(--fg-accent);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--bg-accent);
+  background: var(--fg-ink);
   color: var(--bg-paper);
 }
 

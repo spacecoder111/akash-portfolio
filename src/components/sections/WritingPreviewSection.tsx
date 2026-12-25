@@ -6,7 +6,7 @@ export function WritingPreviewSection() {
   return (
     <section
       id="writing"
-      className="mx-auto max-w-[1200px] border-t border-line px-5 py-20 sm:px-8 sm:py-28"
+      className="mx-auto max-w-[1040px] border-t border-line px-5 py-16 sm:px-8 sm:py-24"
     >
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>

@@ -322,7 +322,7 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded bg-accent-bg px-4 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-85 disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
               {submitting ? "Sending…" : "Send message"}

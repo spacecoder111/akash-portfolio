@@ -29,7 +29,7 @@ export function ArchitectureViewer({ slug }: { slug: string }) {
               <button
                 type="button"
                 onClick={() => setSelectedId(node.id)}
-                className={`w-full rounded-md border p-3.5 text-left transition-colors ${
+                className={`w-full rounded border p-3.5 text-left transition-colors ${
                   isSelected
                     ? "border-accent bg-accent-soft"
                     : "border-line bg-surface hover:border-line-strong"
@@ -58,7 +58,7 @@ export function ArchitectureViewer({ slug }: { slug: string }) {
 
       {/* Desktop: interactive SVG topology */}
       <div className="hidden md:block">
-        <div className="diagram-dots relative h-[260px] w-full rounded-lg border border-line bg-paper">
+        <div className="diagram-dots relative h-[260px] w-full rounded border border-line bg-paper">
           <svg
             className="pointer-events-none absolute inset-0 h-full w-full"
             viewBox="0 0 100 100"
@@ -111,7 +111,7 @@ export function ArchitectureViewer({ slug }: { slug: string }) {
                 type="button"
                 onClick={() => setSelectedId(node.id)}
                 style={{ left: `${node.x}%`, top: `${node.y}%` }}
-                className={`absolute w-[132px] -translate-x-1/2 -translate-y-1/2 rounded-md border px-3 py-2 text-left transition-colors ${
+                className={`absolute w-[132px] -translate-x-1/2 -translate-y-1/2 rounded border px-3 py-2 text-left transition-colors ${
                   isSelected
                     ? "z-20 border-accent bg-surface ring-1 ring-accent"
                     : "z-10 border-line bg-surface hover:border-line-strong"
@@ -124,7 +124,7 @@ export function ArchitectureViewer({ slug }: { slug: string }) {
           })}
         </div>
 
-        <div className="mt-3 flex flex-col justify-between gap-3 rounded-md border border-line bg-surface-sub/60 p-4 sm:flex-row sm:items-start">
+        <div className="mt-3 flex flex-col justify-between gap-3 rounded border border-line bg-surface-sub/60 p-4 sm:flex-row sm:items-start">
           <div>
             <p className="text-xs font-semibold text-ink">
               {active.label}{" "}

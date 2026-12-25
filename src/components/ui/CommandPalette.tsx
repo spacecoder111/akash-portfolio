@@ -194,7 +194,7 @@ export function CommandPalette({
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={onKeyDown}
-        className="w-full max-w-lg overflow-hidden rounded-lg border border-line-strong bg-surface shadow-xl outline-none"
+        className="w-full max-w-lg overflow-hidden rounded border border-line-strong bg-surface shadow-xl outline-none"
       >
         <div className="flex items-center gap-3 border-b border-line px-4 py-3">
           <Search className="h-4 w-4 text-ink-muted" />

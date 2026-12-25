@@ -55,7 +55,7 @@ export function ResumeModal({ open, onClose, initialVariant }: ResumeModalProps)
         aria-label="Akash Kumar Résumé"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full flex-col overflow-hidden bg-surface outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-3xl sm:rounded-lg sm:border sm:border-line-strong"
+        className="flex h-full w-full flex-col overflow-hidden bg-surface outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-3xl sm:rounded sm:border sm:border-line-strong"
       >
         {/* Top bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
@@ -70,7 +70,7 @@ export function ResumeModal({ open, onClose, initialVariant }: ResumeModalProps)
               href={previewUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-paper px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+              className="inline-flex items-center gap-1.5 rounded border border-line-strong bg-paper px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
             >
               Open PDF
               <ExternalLink className="h-3.5 w-3.5" />
@@ -78,7 +78,7 @@ export function ResumeModal({ open, onClose, initialVariant }: ResumeModalProps)
             <a
               href={downloadUrl}
               download={active.filename}
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-paper transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded bg-accent-bg px-3 py-1.5 text-xs font-medium text-paper transition-opacity hover:opacity-85"
             >
               <Download className="h-3.5 w-3.5" />
               Download PDF
@@ -103,7 +103,7 @@ export function ResumeModal({ open, onClose, initialVariant }: ResumeModalProps)
                 key={variant.id}
                 type="button"
                 onClick={() => setActiveId(variant.id)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                   selected
                     ? "bg-ink text-paper"
                     : "text-ink-secondary hover:bg-surface hover:text-ink"

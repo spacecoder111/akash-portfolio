@@ -10,12 +10,12 @@ export async function GET() {
         style={{
           width: "1200px",
           height: "630px",
-          background: "#111210",
-          color: "#F2F2ED",
+          background: "#0A0A0A",
+          color: "#FAFAFA",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "72px 80px",
+          padding: "76px 84px",
           fontFamily: "sans-serif",
         }}
       >
@@ -25,11 +25,11 @@ export async function GET() {
             justifyContent: "space-between",
             alignItems: "center",
             width: "100%",
-            fontSize: 24,
+            fontSize: 22,
           }}
         >
-          <span style={{ color: "#9ED9B9", fontWeight: 600 }}>Akash Kumar</span>
-          <span style={{ color: "#82877D" }}>meetakash-ai.vercel.app</span>
+          <span style={{ color: "#FAFAFA", fontWeight: 600 }}>Akash Kumar</span>
+          <span style={{ color: "#71717A" }}>meetakash-ai.vercel.app</span>
         </div>
 
         <div
@@ -43,26 +43,23 @@ export async function GET() {
             style={{
               display: "flex",
               flexDirection: "column",
-              fontSize: 76,
+              fontSize: 70,
               fontWeight: 700,
-              lineHeight: 1.05,
-              letterSpacing: "-0.03em",
+              lineHeight: 1.06,
+              letterSpacing: "-0.035em",
             }}
           >
-            <span style={{ color: "#F2F2ED" }}>I build software that</span>
-            <div style={{ display: "flex", gap: 18 }}>
-              <span style={{ color: "#F2F2ED" }}>makes</span>
-              <span style={{ color: "#9ED9B9", fontStyle: "italic" }}>AI useful.</span>
-            </div>
+            <span style={{ color: "#FAFAFA" }}>AI applications and</span>
+            <span style={{ color: "#FAFAFA" }}>backend systems.</span>
           </div>
           <div
             style={{
               display: "flex",
-              fontSize: 28,
-              color: "#B0B4AB",
+              fontSize: 26,
+              color: "#A1A1AA",
             }}
           >
-            AI agents, document intelligence, and Java/Python backend systems.
+            Python · Java · Spring Boot · FastAPI · RAG · Remote MCP
           </div>
         </div>
 
@@ -71,18 +68,18 @@ export async function GET() {
             display: "flex",
             gap: 24,
             fontSize: 20,
-            color: "#82877D",
-            borderTop: "1px solid #30332D",
+            color: "#71717A",
+            borderTop: "1px solid #242427",
             paddingTop: 28,
           }}
         >
-          <span>AURA · Corrective RAG</span>
+          <span>AURA</span>
           <span>·</span>
           <span>Auto-SRE</span>
           <span>·</span>
-          <span>Twiggy Genie · MCP</span>
+          <span>Twiggy Genie</span>
           <span>·</span>
-          <span>JobConnect · Spring Boot</span>
+          <span>JobConnect</span>
         </div>
       </div>
     ),

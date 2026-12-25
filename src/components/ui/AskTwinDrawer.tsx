@@ -321,7 +321,7 @@ export function AskTwinDrawer({
                 <button
                   type="submit"
                   disabled={loading || input.trim().length < 2}
-                  className="inline-flex items-center justify-center rounded-md bg-accent px-3.5 py-2 text-paper transition-opacity hover:opacity-90 disabled:opacity-40"
+                  className="inline-flex items-center justify-center rounded bg-accent-bg px-3.5 py-2 text-paper transition-opacity hover:opacity-85 disabled:opacity-40"
                   aria-label="Send question"
                 >
                   <Send className="h-4 w-4" />
@@ -353,7 +353,7 @@ export function AskTwinDrawer({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="w-full rounded bg-accent-bg px-4 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-85 disabled:opacity-50"
               >
                 {loading ? "Analyzing…" : "Compare against portfolio"}
               </button>
@@ -382,7 +382,7 @@ export function AskTwinDrawer({
                       onClose();
                       onOpenResumeVariant(matchResult.recommendedResume.id);
                     }}
-                    className="rounded-md border border-accent bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent hover:text-paper"
+                    className="rounded border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-ink"
                   >
                     Open résumé
                   </button>

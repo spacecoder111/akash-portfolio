@@ -71,7 +71,7 @@ export default async function WritingPostPage({
         </header>
 
         {post.comparison && (
-          <div className="mt-10 grid gap-4 rounded-lg border border-line bg-surface p-5 sm:grid-cols-2">
+          <div className="mt-10 grid gap-4 rounded border border-line bg-surface p-5 sm:grid-cols-2">
             <div>
               <p className="font-tech text-[11px] uppercase tracking-wider text-ink-muted">
                 {post.comparison.beforeLabel}
@@ -129,7 +129,7 @@ export default async function WritingPostPage({
         </div>
 
         {project && (
-          <div className="mt-14 rounded-lg border border-line bg-surface p-6">
+          <div className="mt-14 rounded border border-line bg-surface p-6">
             <p className="font-tech text-[11px] uppercase tracking-wider text-ink-muted">
               Related case study
             </p>
@@ -140,7 +140,7 @@ export default async function WritingPostPage({
               </div>
               <Link
                 href={`/projects/${project.slug}`}
-                className="inline-flex items-center gap-1.5 rounded-md bg-ink px-4 py-2 text-xs font-medium text-paper transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded bg-accent-bg px-4 py-2 text-xs font-medium text-paper transition-opacity hover:opacity-85"
               >
                 Read case study
                 <ArrowUpRight className="h-3.5 w-3.5" />

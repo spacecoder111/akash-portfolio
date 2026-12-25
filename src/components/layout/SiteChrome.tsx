@@ -84,6 +84,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <FooterSection
           onOpenContact={openContact}
           onOpenResume={() => openResume()}
+          onOpenAsk={openAsk}
         />
 
         {commandOpen && (
