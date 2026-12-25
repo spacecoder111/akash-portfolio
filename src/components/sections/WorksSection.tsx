@@ -27,7 +27,7 @@ export function WorksSection() {
               className="grid items-start gap-8 py-14 lg:grid-cols-12 lg:gap-12 lg:py-20"
             >
               {/* Narrative Side */}
-              <div className={`lg:col-span-6 ${reverse ? "lg:order-2" : ""}`}>
+              <div className={`min-w-0 lg:col-span-6 ${reverse ? "lg:order-2" : ""}`}>
                 <div className="flex flex-wrap items-center gap-3 font-tech text-xs text-ink-muted">
                   <span className="text-accent">{project.index}</span>
                   <span>{project.category}</span>
@@ -100,13 +100,13 @@ export function WorksSection() {
               </div>
 
               {/* Clean Technical Blueprint / Code Preview Side */}
-              <div className={`lg:col-span-6 ${reverse ? "lg:order-1" : ""}`}>
-                <div className="overflow-hidden rounded-lg border border-line bg-surface">
-                  <div className="flex items-center justify-between border-b border-line bg-surface-sub/60 px-4 py-2.5 font-tech text-[11px] text-ink-muted">
-                    <span>{project.snippet.file}</span>
-                    <span>{project.snippet.endpoint}</span>
+              <div className={`min-w-0 lg:col-span-6 ${reverse ? "lg:order-1" : ""}`}>
+                <div className="min-w-0 overflow-hidden rounded-lg border border-line bg-surface">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-sub/60 px-4 py-2.5 font-tech text-[11px] text-ink-muted">
+                    <span className="truncate">{project.snippet.file}</span>
+                    <span className="shrink-0">{project.snippet.endpoint}</span>
                   </div>
-                  <div className="overflow-x-auto bg-[#161816] p-4 sm:p-5">
+                  <div className="max-w-full overflow-x-auto bg-[#161816] p-4 sm:p-5">
                     <pre className="font-code text-xs leading-[1.7] text-[#e7e9e3]">
                       <code>{project.snippet.code}</code>
                     </pre>

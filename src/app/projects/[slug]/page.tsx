@@ -140,7 +140,7 @@ export default async function ProjectDetailPage({
 
         {/* Editorial Case Study Narrative */}
         <section className="grid gap-10 border-b border-line py-12 md:grid-cols-12">
-          <div className="space-y-8 md:col-span-7">
+          <div className="min-w-0 space-y-8 md:col-span-7">
             <div>
               <h2 className="font-tech text-xs uppercase tracking-wider text-accent">
                 The problem
@@ -196,7 +196,7 @@ export default async function ProjectDetailPage({
             </div>
           </div>
 
-          <aside className="space-y-6 md:col-span-5">
+          <aside className="min-w-0 space-y-6 md:col-span-5">
             <div className="rounded-lg border border-line bg-surface p-5">
               <h3 className="font-tech text-[11px] uppercase tracking-wider text-ink-muted">
                 Key highlights
