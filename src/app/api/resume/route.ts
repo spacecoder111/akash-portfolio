@@ -268,7 +268,7 @@ export async function GET(req: Request) {
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `${disposition}; filename="${variant.filename}"`,
-          "Cache-Control": "no-store",
+          "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
         },
       });
     }
@@ -280,7 +280,7 @@ export async function GET(req: Request) {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `${disposition}; filename="${variant.filename}"`,
-      "Cache-Control": "no-store",
+      "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
     },
   });
 }

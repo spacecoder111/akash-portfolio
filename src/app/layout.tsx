@@ -19,6 +19,14 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "Akash Kumar",
     type: "website",
+    images: [{ url: "/og", width: 1200, height: 630, alt: "Akash Kumar — AI and Backend Engineer" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Akash Kumar — AI and Backend Engineer",
+    description:
+      "Building reliable AI applications, intelligent agents, and backend systems.",
+    images: ["/og"],
   },
 };
 
