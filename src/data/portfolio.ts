@@ -1,30 +1,40 @@
+export interface ProjectMetric {
+  label: string;
+  value: string;
+  context?: string;
+}
+
 export interface ProjectItem {
-  slug: string;
+  slug: "aura" | "auto-sre" | "twiggy-genie" | "jobconnect";
   index: string;
   title: string;
   shortTitle: string;
   category: string;
-  filterGroup: "AI" | "FULLSTACK";
+  status: "Deployed" | "In development";
   year: string;
+  role: string;
   tagline: string;
   problem: string;
-  summary: string;
+  approach: string;
+  hardDecision: string;
+  improveNext: string;
+  outcome: string;
   highlights: string[];
-  metrics: { label: string; value: string }[];
+  metrics: ProjectMetric[];
   stack: string[];
   repoUrl: string;
-  liveUrl: string;
-  liveStatus?: "LIVE" | "IN_DEVELOPMENT";
-  previewSpec: {
+  liveUrl: string | null;
+  snippet: {
     file: string;
     endpoint: string;
-    codeSnippet: string;
+    code: string;
     notes: string[];
   };
 }
 
 export interface SkillGroup {
   label: string;
+  context: string;
   items: string[];
 }
 
@@ -34,25 +44,44 @@ export interface CredentialItem {
   date: string;
 }
 
+export interface JournalPost {
+  slug: string;
+  title: string;
+  subtitle: string;
+  date: string;
+  readTime: string;
+  projectSlug: "aura" | "twiggy-genie" | "jobconnect" | "auto-sre";
+  sections: {
+    heading: string;
+    body: string[];
+    code?: { file: string; content: string };
+  }[];
+}
+
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+  "https://meetakash-ai.vercel.app";
+
 export const PROFILE = {
   name: "Akash",
   fullName: "Akash Kumar",
-  role: "AI & Full-Stack Software Engineer",
-  statusLabel: "Open to 2027 roles & internships",
-  location: "Vadodara, Gujarat · India",
-  email: process.env.NEXT_PUBLIC_EMAIL ?? "akash319799@gmail.com",
-  phone: process.env.NEXT_PUBLIC_PHONE ?? "+91-9142524773",
-  github: process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com/spacecoder111",
+  role: "AI and Backend Engineer",
+  headline: "I build software that makes AI useful.",
+  intro:
+    "I'm a final-year Computer Science student at Parul University. I work on AI agents, document intelligence, and backend systems using Python and Java.",
+  availability: "Based in Vadodara, India. Available for 2027 graduate roles and internships.",
+  location: "Vadodara, Gujarat, India",
+  email: process.env.NEXT_PUBLIC_EMAIL || "akash319799@gmail.com",
+  phone: process.env.NEXT_PUBLIC_PHONE || "+91-9142524773",
+  whatsapp:
+    "https://wa.me/919142524773?text=" +
+    encodeURIComponent("Hi Akash, I reviewed your portfolio and would like to connect."),
+  github: process.env.NEXT_PUBLIC_GITHUB_URL || "https://github.com/spacecoder111",
   linkedin:
-    process.env.NEXT_PUBLIC_LINKEDIN_URL ??
+    process.env.NEXT_PUBLIC_LINKEDIN_URL ||
     "https://www.linkedin.com/in/akash-kumar-067782291/",
-  bio: "Computer Science undergraduate at Parul University building AI applications with retrieval, OCR, and MCP tool integration — paired with Spring Boot & FastAPI backends, automated tests, and Dockerized deployments.",
-  stats: [
-    { value: "800+", label: "Problems solved" },
-    { value: "7.9", label: "B.Tech CGPA" },
-    { value: "2", label: "Hackathons" },
-    { value: "3", label: "Certifications" },
-  ],
+  cpNote:
+    "800+ problems solved across LeetCode, Codeforces, CodeChef, HackerRank, InterviewBit, and SPOJ.",
 };
 
 export const EDUCATION = {
@@ -63,200 +92,225 @@ export const EDUCATION = {
   cgpa: "7.9 / 10.0",
 };
 
+export const ABOUT_PARAGRAPHS = [
+  "I'm Akash, a Computer Science student from Parul University in Vadodara.",
+  "I started with Java and competitive programming, which taught me how to break difficult problems into smaller pieces. Over time, I became more interested in building complete applications and seeing what breaks when real users touch them.",
+  "While building AURA, I ran into how something as ordinary as a scanned PDF could quietly break an entire retrieval pipeline. Tracking down and solving failures like that is what pushed me toward AI engineering and backend reliability.",
+  "These days, I'm focused on agentic workflows, evaluation harnesses, and backend systems that stay predictable under edge cases.",
+];
+
 export const PROJECTS: ProjectItem[] = [
   {
-    slug: "aura-rag",
+    slug: "aura",
     index: "01",
-    title: "AURA — Agentic RAG Research Assistant",
+    title: "AURA",
     shortTitle: "AURA",
-    category: "Agentic RAG · Hybrid Search",
-    filterGroup: "AI",
+    category: "Document Intelligence & RAG",
+    status: "Deployed",
     year: "2026",
-    tagline:
-      "7-stage Corrective RAG assistant combining BM25 + vector search (RRF & MMR), page-level OCR fallback, streamed answers, and citation verification.",
+    role: "Creator & Full-Stack AI Engineer",
+    tagline: "Ask questions about documents, even when they're scanned.",
     problem:
-      "Plain vector RAG breaks on exact keyword matches, scanned PDFs, and multi-document questions — often citing irrelevant passages without verification.",
-    summary:
-      "I built AURA with Python, FastAPI, React, SQLite, and ChromaDB. It runs a 7-stage Corrective RAG pipeline from intent analysis through citation verification, pairs BM25 and dense retrieval via Reciprocal Rank Fusion (RRF) and MMR re-ranking, falls back to page-level OCR for scanned PDFs, and streams answers with transparent execution traces. Verified by 23 pytest tests, GitHub Actions CI, and a unified Docker image.",
+      "Standard vector-only RAG pipelines quietly fail on exact identifiers, tables, and scanned PDFs — often citing passages that don't actually support the answer.",
+    approach:
+      "I built AURA with a 7-stage Corrective RAG pipeline spanning intent routing, hybrid BM25 + dense vector retrieval fused with Reciprocal Rank Fusion (RRF), MMR diversity re-ranking, page-level OCR fallback for scanned PDFs, and streamed execution traces.",
+    hardDecision:
+      "Keeping OCR isolated at the page level rather than running it blindly across every PDF. Native-text pages stay fast and clean, while scanned pages automatically fall back to Tesseract extraction.",
+    improveNext:
+      "Publish reproducible scores from the built-in 6-case evaluation suite (Recall@5, citation accuracy, and P50/P95 latency comparing hybrid vs vector-only search) once the benchmark dataset is frozen.",
+    outcome:
+      "23 automated pytest tests running in GitHub Actions CI, with frontend and backend packaged inside a single Docker image.",
     highlights: [
-      "Hybrid BM25 + vector retrieval with Reciprocal Rank Fusion (RRF) and MMR re-ranking.",
-      "7-stage Corrective RAG pipeline spanning intent analysis through citation verification with streamed traces.",
-      "Page-level OCR fallback handles scanned PDFs cleanly without corrupting native text chunks.",
-      "23 automated pytest tests, GitHub Actions CI, and unified frontend + backend Docker image.",
+      "Hybrid BM25 and vector search fused via Reciprocal Rank Fusion (RRF) with MMR re-ranking.",
+      "7-stage Corrective RAG pipeline from intent analysis through citation verification.",
+      "Page-level OCR fallback for scanned PDFs with streamed answers and execution traces.",
+      "23 pytest tests, GitHub Actions CI, and unified Docker container deployment.",
     ],
     metrics: [
-      { label: "Pipeline", value: "7 stages" },
-      { label: "Test suite", value: "23 pytest" },
-      { label: "Retrieval", value: "BM25 + RRF" },
-      { label: "Deploy", value: "Docker CI" },
+      { label: "Pipeline", value: "7 stages", context: "Intent routing to citation verification" },
+      { label: "Tests", value: "23 pytest", context: "Automated in GitHub Actions CI" },
+      { label: "Retrieval", value: "BM25 + RRF", context: "Hybrid lexical and semantic search" },
+      { label: "Status", value: "Deployed", context: "Running on Railway" },
     ],
     stack: ["Python", "FastAPI", "React", "SQLite", "ChromaDB", "LangGraph", "OCR"],
-    repoUrl: "https://github.com/spacecoder111",
+    repoUrl: "https://github.com/spacecoder111/aura-agentic-rag",
     liveUrl:
       process.env.NEXT_PUBLIC_AURA_LIVE_URL ||
       "https://aura-agentic-rag-production.up.railway.app",
-    liveStatus: "LIVE",
-    previewSpec: {
+    snippet: {
       file: "graph/workflow.py",
       endpoint: "POST /api/chat",
-      codeSnippet: `intent = self.router.route(query, has_documents=bool(workspace_path))
+      code: `intent = self.router.route(query, has_documents=bool(workspace_path))
 
 graph.add_conditional_edges("route", self.route_edge, {
-    "general": "generate_general",   # bypass retrieval when not needed
+    "general": "generate_general",   # skip retrieval when unnecessary
     "document": "retrieve",          # hybrid BM25 + vector + RRF + MMR
 })`,
       notes: [
-        "Streams tokens alongside step-by-step execution traces for transparency.",
-        "Page-level OCR activates only when a PDF page lacks selectable text.",
-        "Frontend and FastAPI backend package together inside one Docker image.",
+        "Execution traces stream alongside tokens so users can inspect what was retrieved.",
+        "Page-level OCR only triggers when a PDF page lacks selectable embedded text.",
+        "Benchmark suite UI is built in; reproducible metric runs will be published next.",
+      ],
+    },
+  },
+  {
+    slug: "auto-sre",
+    index: "02",
+    title: "Auto-SRE",
+    shortTitle: "Auto-SRE",
+    category: "Backend Reliability & AI Agents",
+    status: "In development",
+    year: "2026",
+    role: "Creator & Systems Architect",
+    tagline: "Autonomous incident detection, isolated patch verification, and PR generation.",
+    problem:
+      "Letting an AI coding agent run unverified patches on a host machine risks secret leakage, runaway loops during crash storms, and broken pull requests.",
+    approach:
+      "I separated the system into two planes: a Java 21 / Spring Boot 3.4 control plane that deduplicates crash storms using SHA-256 hashes over normalized stack frames, and a Python 3.11 / LangGraph worker that slices AST context, proposes unified diffs, and verifies patches inside an air-gapped Docker container.",
+    hardDecision:
+      "Choosing deterministic AST slicing over vector search for crash context. When a stack trace already names the exact function, pulling the enclosing definition and 1-hop helpers cuts prompt noise and reduces hallucinated imports.",
+    improveNext:
+      "Complete live end-to-end benchmark runs against the 6 seeded crash scenarios and record a demo walkthrough showing stack trace to verified PR.",
+    outcome:
+      "Implemented architecture across control plane, AST slicer, Docker sandbox (network=none, 512MB RAM, 1 CPU, cap_drop=ALL), and 6-bug evaluation harness. Live demo deployment is still in progress.",
+    highlights: [
+      "SHA-256 crash-storm deduplication collapses repeated 500s into one tracked incident.",
+      "AST slicer pulls enclosing functions and 1-hop helpers instead of noisy vector RAG.",
+      "Planned/local air-gapped Docker sandbox with network disabled, 512MB cap, and 30s timeout.",
+      "Path-traversal validation blocks unsafe diffs before git apply runs.",
+    ],
+    metrics: [
+      { label: "Status", value: "In progress", context: "Not yet deployed publicly" },
+      { label: "Max retries", value: "3 loops", context: "Bounded LangGraph feedback cycle" },
+      { label: "Eval suite", value: "6 scenarios", context: "Seeded bugs awaiting live run" },
+      { label: "Isolation", value: "No network", context: "512MB RAM · 1 CPU · cap_drop=ALL" },
+    ],
+    stack: ["Java 21", "Spring Boot", "Python", "FastAPI", "LangGraph", "Docker", "PostgreSQL"],
+    repoUrl: "https://github.com/spacecoder111/auto-sre",
+    liveUrl: null,
+    snippet: {
+      file: "DeduplicationService.java",
+      endpoint: "POST /api/v1/incidents",
+      code: `String sig = sha256(repoUrl + "|" + excType + "|" + top3NormalizedFrames);
+
+return repo.findBySignature(sig)
+  .map(inc -> IncidentResponse.deduplicated(inc)) // 200 OK
+  .orElseGet(() -> dispatchWorker(persistPending(req, sig))); // 202`,
+      notes: [
+        "Separates durable JVM state & Flyway migrations from Python AST/LLM tooling.",
+        "Implemented locally; live benchmark metrics will be published after full Docker eval runs.",
+        "DRY_RUN_PR mode allows testing without live GitHub credentials.",
       ],
     },
   },
   {
     slug: "twiggy-genie",
-    index: "02",
-    title: "Twiggy Genie — Food Ordering AI Agent",
+    index: "03",
+    title: "Twiggy Genie",
     shortTitle: "Twiggy Genie",
-    category: "Remote MCP Server · AI Agent",
-    filterGroup: "AI",
+    category: "Remote MCP Server & Safety",
+    status: "Deployed",
     year: "2026",
-    tagline:
-      "Conversational food-ordering agent powered by a remote Model Context Protocol (MCP) server across 3,000 dishes in 6 Indian cities.",
+    role: "Creator & Full-Stack Engineer",
+    tagline: "Conversational food ordering powered by typed MCP tools and deterministic guardrails.",
     problem:
-      "Letting an LLM place real orders purely via system prompts risks dietary violations, allergen mistakes, runaway cart totals, and prompt injection.",
-    summary:
-      "Built with TypeScript, Node.js, React, and MCP, Twiggy Genie exposes typed, authenticated tools over a remote MCP server covering 3,000 dishes in 6 Indian cities. Dietary rules, allergen exclusions, high-value order checks, and prompt-injection safeguards are enforced strictly at the application layer rather than trusting prompts alone — passing 40/40 evaluation intents with zero constraint violations in the deterministic engine.",
+      "Relying only on system prompts to enforce dietary restrictions, allergen exclusions, or budget caps fails as soon as a user phrases a tricky request or attempts prompt injection.",
+    approach:
+      "I built a remote Model Context Protocol (MCP) server in TypeScript and Node.js exposing typed, authenticated ordering tools across 3,000 dishes in 6 Indian cities. Every safety check runs inside deterministic application code before mutating cart state.",
+    hardDecision:
+      "Decoupling policy validation completely from the LLM layer. Even if a model suggests an unsafe item, the cart mutation handler blocks allergen conflicts, dietary mismatches, and unconfirmed high-value orders.",
+    improveNext:
+      "Add real user session persistence and expand multi-turn evaluation scenarios beyond the initial 40 intents.",
+    outcome:
+      "40/40 deterministic evaluation scenarios passed with zero constraint violations in the non-LLM engine.",
     highlights: [
-      "Validated deterministic agent behavior across 40/40 evaluation intents with zero constraint violations.",
-      "Remote MCP server exposes typed, authenticated ordering tools across 3,000 dishes in 6 Indian cities.",
-      "Application-layer guards enforce dietary, allergen, high-value order, and prompt-injection checks.",
-      "Built end-to-end with TypeScript, Node.js, React, and clean streaming tool-call UI.",
+      "40/40 deterministic evaluation scenarios passed with zero constraint violations.",
+      "Remote MCP server with typed, authenticated tools across 3,000 dishes in 6 Indian cities.",
+      "Application-layer guards for allergens, diet, high-value orders, and prompt injection.",
+      "React web agent with streaming tool-call visibility and live cart state.",
     ],
     metrics: [
-      { label: "Eval score", value: "40 / 40" },
-      { label: "Catalog", value: "3,000 dishes" },
-      { label: "Coverage", value: "6 cities" },
-      { label: "Violations", value: "0 in engine" },
+      { label: "Evaluation", value: "40 / 40", context: "Deterministic scenarios passed" },
+      { label: "Catalog", value: "3,000 dishes", context: "Across 6 Indian cities" },
+      { label: "Violations", value: "Zero", context: "In the non-LLM policy engine" },
+      { label: "Protocol", value: "Remote MCP", context: "Typed, authenticated HTTP tools" },
     ],
-    stack: ["TypeScript", "Node.js", "React", "MCP", "Tool Safety", "REST APIs"],
-    repoUrl: "https://github.com/spacecoder111",
+    stack: ["TypeScript", "Node.js", "React", "MCP", "REST APIs"],
+    repoUrl: "https://github.com/spacecoder111/twiggy-genie",
     liveUrl:
       process.env.NEXT_PUBLIC_TWIGGY_LIVE_URL ||
       "https://twiggy-genie-production-6effde9e.up.railway.app/",
-    liveStatus: "LIVE",
-    previewSpec: {
+    snippet: {
       file: "guardrails/orderPolicy.ts",
       endpoint: "POST /mcp",
-      codeSnippet: `// Enforce dietary & allergen safety in code — never rely on prompt text alone
-export function validateCartAction(user: UserPrefs, dish: Dish, cartTotal: number) {
+      code: `export function validateCartAction(user: UserPrefs, dish: Dish, total: number) {
   if (hasAllergenConflict(user.allergens, dish.allergens)) {
     return { allowed: false, reason: "ALLERGEN_CONFLICT" };
   }
   if (user.diet === "veg" && !dish.isVeg) {
     return { allowed: false, reason: "DIETARY_MISMATCH" };
   }
-  if (cartTotal + dish.price > user.highValueThreshold) {
+  if (total + dish.price > user.highValueThreshold) {
     return { allowed: false, reason: "REQUIRES_EXPLICIT_CONFIRM" };
   }
   return { allowed: true };
 }`,
       notes: [
-        "Typed MCP tool schemas prevent malformed arguments from reaching cart state.",
-        "Every user-facing safety rule runs deterministically before mutating an order.",
-        "40-intent evaluation harness runs independently of any LLM API.",
+        "Typed MCP schemas reject malformed tool arguments before reaching business logic.",
+        "40-scenario evaluation suite runs deterministically without calling any LLM API.",
+        "Built end-to-end with TypeScript, Node.js, and React.",
       ],
     },
   },
   {
     slug: "jobconnect",
-    index: "03",
-    title: "JobConnect — Full-Stack Job Portal",
+    index: "04",
+    title: "JobConnect",
     shortTitle: "JobConnect",
-    category: "Full-Stack SaaS · Payments & Auth",
-    filterGroup: "FULLSTACK",
+    category: "Java Backend & Full-Stack SaaS",
+    status: "Deployed",
     year: "2026",
-    tagline:
-      "Job portal and ATS resume optimizer featuring rotating JWT refresh tokens, email OTP, RBAC, TF-IDF resume scoring, and Razorpay webhooks.",
+    role: "Sole Developer",
+    tagline: "Job portal and ATS résumé analyzer built around production auth and webhook hygiene.",
     problem:
-      "Many full-stack portfolio apps skip real authentication hygiene, webhook verification, and safe document processing.",
-    summary:
-      "Engineered with Java, Spring Boot, React, MySQL, and JWT. Implements secure REST APIs with short-lived access tokens, rotating HttpOnly refresh tokens with reuse detection, email OTP verification, role-based access control (RBAC), and rate limiting. Includes a TF-IDF resume analyzer with PDF text extraction (Apache PDFBox) plus Razorpay payments protected by HMAC signature verification and idempotent webhook locking.",
+      "Many full-stack student projects store JWTs in localStorage, skip OTP hashing, and trust payment webhooks without verifying signatures or idempotency.",
+    approach:
+      "Built with Java, Spring Boot, MySQL (Flyway-migrated), and React. Implements short-lived in-memory access tokens paired with rotating HttpOnly refresh cookies, hashed email OTP verification, RBAC, rate limiting, a TF-IDF PDF résumé analyzer, and constant-time Razorpay HMAC webhook handling with row locking.",
+    hardDecision:
+      "Keeping the ATS analyzer deterministic using Java TF-IDF and Apache PDFBox rather than forcing an LLM call on every upload. Scans stay fast, predictable, and work with zero API spend.",
+    improveNext:
+      "Add OpenAPI schema documentation previews and expand automated Spring MockMvc integration tests around token rotation edge cases.",
+    outcome:
+      "Deployed end-to-end with Vercel frontend, Dockerized Spring Boot backend, and MySQL-compatible cloud database.",
     highlights: [
-      "JWT auth with rotating refresh tokens, email OTP verification, RBAC, and IP rate limiting.",
-      "TF-IDF resume analyzer with PDF text extraction and selectable-text OpenPDF exports.",
-      "Razorpay integration with constant-time signature verification and idempotent webhook handling.",
-      "Deployed with Flyway-versioned MySQL schema and clean React + TypeScript frontend.",
+      "JWT auth with rotating refresh tokens, hashed email OTP, RBAC, and IP rate limiting.",
+      "TF-IDF résumé analyzer using Apache PDFBox extraction and OpenPDF exports.",
+      "Razorpay payments with constant-time HMAC signature checks and idempotent webhooks.",
+      "Flyway-versioned MySQL schema with clean React frontend.",
     ],
     metrics: [
-      { label: "Auth", value: "JWT + OTP" },
-      { label: "Payments", value: "Razorpay" },
-      { label: "ATS Engine", value: "TF-IDF" },
-      { label: "Database", value: "MySQL + Flyway" },
+      { label: "Auth", value: "JWT + OTP", context: "Rotating HttpOnly refresh cookies" },
+      { label: "Payments", value: "Idempotent", context: "HMAC-SHA256 + row locking" },
+      { label: "ATS Engine", value: "TF-IDF", context: "Apache PDFBox extraction" },
+      { label: "Status", value: "Deployed", context: "Live on Vercel" },
     ],
-    stack: ["Java", "Spring Boot", "React", "MySQL", "JWT", "Razorpay", "PDFBox"],
+    stack: ["Java", "Spring Boot", "React", "MySQL", "Flyway", "JWT", "Razorpay"],
     repoUrl: "https://github.com/spacecoder111/jobconnect",
     liveUrl:
       process.env.NEXT_PUBLIC_JOBCONNECT_LIVE_URL ||
       "https://jobconnect-jade.vercel.app",
-    liveStatus: "LIVE",
-    previewSpec: {
+    snippet: {
       file: "RazorpayWebhookController.java",
       endpoint: "POST /api/webhooks/razorpay",
-      codeSnippet: `// Constant-time signature verification + idempotent webhook processing
-boolean valid = MessageDigest.isEqual(expectedHmac, receivedHmac);
+      code: `boolean valid = MessageDigest.isEqual(expectedHmac, receivedHmac);
 if (!valid) throw new InvalidSignatureException();
 
 if (webhookRepo.existsByEventId(eventId)) return ResponseEntity.ok("duplicate");
 paymentRepo.lockByOrderId(orderId).markCaptured();`,
       notes: [
         "Email OTPs are hashed with SHA-256 + pepper with expiry and attempt caps.",
-        "Pessimistic row locking prevents duplicate order updates under retried webhooks.",
-        "Validates %PDF- magic bytes before passing uploaded resumes to Apache PDFBox.",
-      ],
-    },
-  },
-  {
-    slug: "auto-sre",
-    index: "04",
-    title: "Auto-SRE — Self-Healing Production Engineer",
-    shortTitle: "Auto-SRE",
-    category: "Distributed Systems · AI Sandbox",
-    filterGroup: "AI",
-    year: "2026",
-    tagline:
-      "Intercepts unhandled 500 crashes, deduplicates crash storms via SHA-256, verifies LangGraph patches in an offline Docker sandbox, and opens PRs.",
-    problem:
-      "Letting autonomous coding agents execute untested fixes directly on the host introduces secret leakage, crash-storm token burn, and broken commits.",
-    summary:
-      "Dual-plane architecture combining a Java 21 / Spring Boot 3.4 Control Plane (PostgreSQL 16, Flyway, SHA-256 stack deduplication) with a Python 3.11 / FastAPI / LangGraph AI Worker. Extracts surgical AST + 1-hop helper slices, runs a cyclic self-correction loop (MAX_RETRIES=3) inside an ephemeral network-disabled Docker container (512MB RAM, 1 CPU, cap_drop=ALL, 30s timeout), and opens verified GitHub Pull Requests.",
-    highlights: [
-      "SHA-256 crash-storm deduplication collapses repeated production 500s into a single incident.",
-      "AST-based code slicer feeds exact enclosing functions and 1-hop helpers to the agent.",
-      "Air-gapped Docker sandbox (network=none, 512MB, 1 CPU, cap_drop=ALL, 30s kill timeout).",
-      "Automated 6-bug evaluation harness tracking Pass@1, Pass@3, MTTR, and token cost.",
-    ],
-    metrics: [
-      { label: "Sandbox net", value: "Offline" },
-      { label: "Retry loop", value: "Max 3" },
-      { label: "Eval suite", value: "6 bugs" },
-      { label: "Control plane", value: "Spring Boot" },
-    ],
-    stack: ["Java 21", "Spring Boot", "Python", "FastAPI", "LangGraph", "Docker", "PostgreSQL"],
-    repoUrl: "https://github.com/spacecoder111/auto-sre",
-    liveUrl: process.env.NEXT_PUBLIC_AUTOSRE_LIVE_URL ?? "",
-    liveStatus: "IN_DEVELOPMENT",
-    previewSpec: {
-      file: "DeduplicationService.java",
-      endpoint: "POST /api/v1/incidents",
-      codeSnippet: `String sig = sha256(repoUrl + "|" + excType + "|" + top3NormalizedFrames);
-
-return repo.findBySignature(sig)
-  .map(inc -> IncidentResponse.deduplicated(inc)) // HTTP 200
-  .orElseGet(() -> dispatchWorker(persistPending(req, sig))); // HTTP 202`,
-      notes: [
-        "Separates durable JVM state management from Python AST/Docker/LLM execution.",
-        "Diff validator rejects path traversal (../) before running git apply.",
-        "Includes DRY_RUN_PR mode for zero-credential local testing.",
+        "Pessimistic row locks prevent double-processing when Razorpay retries webhooks.",
+        "Magic-byte verification checks uploaded files begin with %PDF- before parsing.",
       ],
     },
   },
@@ -264,32 +318,24 @@ return repo.findBySignature(sig)
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
-    label: "AI / ML",
-    items: ["RAG", "LangGraph", "LangChain", "MCP", "Gemini", "HuggingFace Embeddings", "OCR", "NLP"],
+    label: "AI & Retrieval",
+    context: "Used in AURA, Twiggy Genie, and Auto-SRE",
+    items: ["RAG", "LangGraph", "LangChain", "MCP", "Gemini", "Embeddings", "OCR"],
   },
   {
     label: "Backend & APIs",
-    items: ["Spring Boot", "Spring Data JPA", "FastAPI", "Node.js", "Express.js", "REST APIs", "JWT / RBAC"],
+    context: "Used in JobConnect, AURA, and Auto-SRE",
+    items: ["Java", "Spring Boot", "Python", "FastAPI", "Node.js", "TypeScript", "REST APIs"],
   },
   {
-    label: "Languages",
-    items: ["Java", "Python", "TypeScript", "JavaScript", "SQL", "HTML", "CSS"],
+    label: "Data & Infrastructure",
+    context: "Migrations, containers, and CI",
+    items: ["PostgreSQL", "MySQL", "SQLite", "ChromaDB", "Docker", "GitHub Actions"],
   },
   {
-    label: "Databases",
-    items: ["MySQL", "PostgreSQL", "SQLite", "ChromaDB"],
-  },
-  {
-    label: "Frontend",
-    items: ["React", "Next.js", "Tailwind CSS", "Streamlit", "Responsive Design"],
-  },
-  {
-    label: "Testing & Tools",
-    items: ["pytest", "JUnit", "Mockito", "Docker", "GitHub Actions", "Maven", "Git"],
-  },
-  {
-    label: "CS Fundamentals",
-    items: ["Data Structures & Algorithms", "OOP", "DBMS", "Operating Systems", "Computer Networks"],
+    label: "Frontend & Testing",
+    context: "UI layers and automated verification",
+    items: ["React", "Next.js", "Tailwind CSS", "pytest", "JUnit", "Mockito"],
   },
 ];
 
@@ -329,53 +375,121 @@ export const ACHIEVEMENTS: CredentialItem[] = [
   },
 ];
 
-export const RESUME_TEXT = `AKASH KUMAR
-AI & Full-Stack Software Engineer
-+91-9142524773 | akash319799@gmail.com | https://www.linkedin.com/in/akash-kumar-067782291/ | https://github.com/spacecoder111
+export const CODING_PROFILES = [
+  { label: "GitHub", href: "https://github.com/spacecoder111", handle: "@spacecoder111" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/akash-kumar-067782291/", handle: "akash-kumar" },
+];
 
-SUMMARY
-Computer Science undergraduate building AI applications with retrieval, OCR, NLP and LLM tool integration.
-Experienced in Python, FastAPI, Spring Boot, React, TypeScript, hybrid search, embeddings, and agent evaluation.
-Solved 800+ coding problems across competitive programming platforms.
+export const JOURNAL_POSTS: JournalPost[] = [
+  {
+    slug: "why-my-rag-pipeline-failed-on-scanned-pdfs",
+    title: "Why my RAG pipeline failed on scanned PDFs",
+    subtitle: "What broke when I fed real textbooks into AURA, and why page-level OCR fallback fixed it without slowing down native PDFs.",
+    date: "2026",
+    readTime: "4 min read",
+    projectSlug: "aura",
+    sections: [
+      {
+        heading: "What failed",
+        body: [
+          "The first version of AURA assumed every uploaded PDF contained selectable embedded text. On clean technical papers it worked fine. The moment I dropped in a scanned book chapter, text extraction returned near-empty strings, chunking silently indexed garbage, and the LLM confidently answered from unrelated pages.",
+        ],
+      },
+      {
+        heading: "The trade-off",
+        body: [
+          "Running Tesseract OCR on every page solved accuracy, but made 100-page digital PDFs painfully slow and degraded clean typography. Instead, I moved OCR into a page-level fallback service that checks whether a page actually lacks usable text before invoking Tesseract, writing isolated artifacts (pages.json and text.txt) per document.",
+        ],
+        code: {
+          file: "ocr_pipeline.txt",
+          content: `uploaded.pdf
+  -> page text check
+     - has text?  -> keep native extraction
+     - scanned?   -> Tesseract OCR -> workspace/ocr/<doc>/pages.json
+  -> chunking -> BM25 + dense vector index -> RRF -> MMR`,
+        },
+      },
+      {
+        heading: "What I would improve next",
+        body: [
+          "Hybrid BM25 + vector retrieval with RRF fixed exact-identifier misses too, but the next real step is publishing reproducible Recall@5 and citation accuracy numbers from AURA's 6-case benchmark suite instead of relying on spot checks.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "why-ai-agents-need-application-layer-guardrails",
+    title: "Why AI agents need application-layer guardrails",
+    subtitle: "Lessons from building Twiggy Genie's remote MCP server across 3,000 dishes without trusting system prompts for safety.",
+    date: "2026",
+    readTime: "4 min read",
+    projectSlug: "twiggy-genie",
+    sections: [
+      {
+        heading: "The prompt-only trap",
+        body: [
+          "When building a conversational ordering agent, it is tempting to write 'never add dishes containing peanuts' in a system prompt and call it done. During testing, subtle phrasing and indirect prompt injection inside queries made prompt-only rules unreliable.",
+        ],
+      },
+      {
+        heading: "Enforcing invariants in TypeScript",
+        body: [
+          "In Twiggy Genie, the remote MCP server validates every cart mutation in deterministic application code before changing state. Allergen conflicts, dietary mismatches, and high-value order confirmations are enforced independently of which model generates the tool call.",
+        ],
+        code: {
+          file: "guardrails/orderPolicy.ts",
+          content: `if (hasAllergenConflict(user.allergens, dish.allergens)) {
+  return { allowed: false, reason: "ALLERGEN_CONFLICT" };
+}
+if (total + dish.price > user.highValueThreshold) {
+  return { allowed: false, reason: "REQUIRES_EXPLICIT_CONFIRM" };
+}`,
+        },
+      },
+      {
+        heading: "Verification",
+        body: [
+          "Because policy logic is deterministic, I was able to test it directly against 40 evaluation intents with zero constraint violations in the non-LLM engine — fast, cheap, and repeatable in CI.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "preventing-duplicate-payment-processing",
+    title: "How I prevented duplicate payment processing in JobConnect",
+    subtitle: "Handling Razorpay webhook retries safely with constant-time HMAC checks, event deduplication, and pessimistic row locks.",
+    date: "2026",
+    readTime: "3 min read",
+    projectSlug: "jobconnect",
+    sections: [
+      {
+        heading: "Webhooks retry by design",
+        body: [
+          "Payment providers guarantee at-least-once delivery. If a webhook endpoint responds slowly or restarts mid-request, the same payment.captured event can arrive twice — sometimes concurrently.",
+        ],
+      },
+      {
+        heading: "Three layers of protection",
+        body: [
+          "In JobConnect's Spring Boot backend, webhook handlers check the HMAC-SHA256 signature using constant-time MessageDigest.isEqual, check a persisted webhook_events table for previously processed event IDs, and acquire a pessimistic lock on the order row before marking it captured.",
+        ],
+        code: {
+          file: "RazorpayWebhookController.java",
+          content: `boolean valid = MessageDigest.isEqual(expectedHmac, receivedHmac);
+if (!valid) throw new InvalidSignatureException();
 
-EDUCATION
-Parul University — Vadodara, Gujarat (Jul 2023 – Present, Expected 2027)
-B.Tech, Computer Science & Engineering | CGPA: 7.9 / 10.0
-
-PROJECTS
-1. AURA — Agentic RAG Research Assistant (Python, FastAPI, React, SQLite, ChromaDB)
-   - Hybrid BM25 + vector retrieval with Reciprocal Rank Fusion (RRF), MMR re-ranking & page-level OCR fallback.
-   - 7-stage Corrective RAG pipeline spanning intent analysis through citation verification with streamed traces.
-   - 23 pytest tests, GitHub Actions CI, and unified Docker image.
-
-2. Twiggy Genie — Food Ordering AI Agent (TypeScript, Node.js, React, MCP)
-   - Validated deterministic agent behavior against 40/40 evaluation intents with zero constraint violations.
-   - Remote MCP server with typed, authenticated tools across 3,000 dishes in 6 Indian cities.
-   - Application-layer dietary, allergen, high-value order, and prompt-injection safeguards.
-
-3. JobConnect — Full-Stack Job Portal (Java, Spring Boot, React, MySQL, JWT)
-   - Secure REST APIs with JWT auth, rotating refresh tokens, email OTP, RBAC, and rate limiting.
-   - TF-IDF resume analyzer with PDF text extraction; Razorpay signature verification & idempotent webhooks.
-
-4. Auto-SRE — Self-Healing Production Engineer (Java 21, Spring Boot, Python, LangGraph, Docker, PostgreSQL)
-   - Dual-plane crash deduplication (SHA-256) + LangGraph patch loop verified in offline Docker sandbox.
-
-TECHNICAL SKILLS
-- AI/ML: RAG, LangGraph, LangChain, MCP, Gemini, HuggingFace Embeddings, OCR, NLP Basics
-- Languages: Java, Python, TypeScript, JavaScript, SQL, HTML, CSS
-- Backend & APIs: Spring Boot, Spring Data JPA, FastAPI, Node.js, Express.js, REST APIs
-- Databases: MySQL, PostgreSQL, SQLite, ChromaDB
-- Testing & Tools: pytest, JUnit, Mockito, Docker, GitHub Actions, Maven, Git
-- Frontend: React, Next.js, Streamlit, Responsive Design
-- CS Fundamentals: DSA, OOP, DBMS, OS, Computer Networks
-
-CERTIFICATIONS
-- AI Fundamentals with IBM SkillsBuild — Cisco Networking Academy & IBM (Sep 2025)
-- AWS Academy Cloud Foundations — AWS Academy (Aug 2025)
-- Computer Networks — NPTEL (IIT/NIT) (2025)
-
-ACHIEVEMENTS
-- Guidewire DEVTrails University Hackathon — Guidewire, EY & National Insurance Academy (2026)
-- Vadodara Hackathon 6.0 — Parul Innovation & Entrepreneurship Research Centre (Sep 2025)
-- Solved 800+ competitive programming problems across LeetCode, Codeforces, CodeChef, HackerRank, InterviewBit & SPOJ.
-`;
+if (webhookRepo.existsByEventId(eventId)) {
+  return ResponseEntity.ok("duplicate");
+}
+paymentRepo.lockByOrderId(orderId).markCaptured();`,
+        },
+      },
+      {
+        heading: "Remaining limitations",
+        body: [
+          "Next, I want to add automated concurrency integration tests using Testcontainers MySQL so duplicate simultaneous deliveries are exercised continuously in CI.",
+        ],
+      },
+    ],
+  },
+];

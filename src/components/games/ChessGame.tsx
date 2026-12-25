@@ -158,7 +158,7 @@ export function ChessGame() {
   return (
     <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-between">
       {/* 8x8 Chess Board with crisp Game Over Overlay */}
-      <div className="relative w-full max-w-[368px] overflow-hidden rounded-xl border border-border-strong shadow-md">
+      <div className="relative w-full max-w-[368px] overflow-hidden rounded-lg border border-line-strong shadow-sm">
         <div className="grid grid-cols-8">
           {board.map((row, r) =>
             row.map((piece, c) => {
@@ -253,14 +253,14 @@ export function ChessGame() {
 
         <div className="flex items-center gap-2">
           <span className="text-xs text-ink-muted">AI level:</span>
-          <div className="inline-flex rounded-full border border-border-soft bg-paper p-0.5 text-xs font-medium">
+          <div className="inline-flex rounded-md border border-line bg-paper p-0.5 text-xs font-medium">
             {(["easy", "medium"] as const).map((lv) => (
               <button
                 key={lv}
                 type="button"
                 onClick={() => setLevel(lv)}
-                className={`rounded-full px-3 py-1 capitalize transition-colors ${
-                  level === lv ? "bg-ink text-card" : "text-ink-secondary hover:text-ink"
+                className={`rounded px-3 py-1 capitalize transition-colors ${
+                  level === lv ? "bg-ink text-paper" : "text-ink-secondary hover:text-ink"
                 }`}
               >
                 {lv}
@@ -276,10 +276,10 @@ export function ChessGame() {
                 ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                 : gameResult.winner === "b"
                 ? "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300"
-                : "border-border-strong bg-paper text-ink"
+                : "border-line-strong bg-paper text-ink"
               : inCheck
               ? "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300"
-              : "border-border-soft bg-paper text-ink"
+              : "border-line bg-paper text-ink"
           }`}
         >
           {resultHeadline
@@ -311,7 +311,7 @@ export function ChessGame() {
             type="button"
             onClick={undo}
             disabled={history.length === 0 || thinking}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-paper px-4 py-2 text-xs font-semibold text-ink hover:bg-card disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-paper px-4 py-2 text-xs font-semibold text-ink hover:bg-surface disabled:opacity-40"
           >
             <Undo2 className="h-3.5 w-3.5" />
             Undo
@@ -319,7 +319,7 @@ export function ChessGame() {
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-card hover:bg-emerald-600 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-xs font-semibold text-paper hover:opacity-90"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             New game

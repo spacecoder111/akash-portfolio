@@ -2,18 +2,21 @@ import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { prisma } from "@/lib/prisma";
-import {
-  ACHIEVEMENTS,
-  CERTIFICATIONS,
-  EDUCATION,
-  PROFILE,
-} from "@/data/portfolio";
+import { ACHIEVEMENTS, CERTIFICATIONS, EDUCATION, PROFILE } from "@/data/portfolio";
 import {
   REAL_RESUMES,
   RESUME_PROJECTS_EXACT,
   RESUME_SKILLS_EXACT,
   type ResumeVariant,
 } from "@/data/resumes";
+
+interface LinkAnnot {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  url: string;
+}
 
 function esc(text: string): string {
   return text
@@ -42,9 +45,10 @@ function wrapText(text: string, maxChars: number): string[] {
   return lines;
 }
 
-// Faithful 1-page Times-serif LaTeX-style PDF 1.4 generator matching Akash's exact uploaded resume layout
-function buildExactLatexPdf(variant: ResumeVariant): Buffer {
+// Generates a clean 1-page Times-serif PDF with REAL clickable URI link annotations
+function buildResumePdf(variant: ResumeVariant): Buffer {
   const ops: string[] = [];
+  const annots: LinkAnnot[] = [];
   const L = 40;
   const R = 572;
   let y = 754;
@@ -59,93 +63,105 @@ function buildExactLatexPdf(variant: ResumeVariant): Buffer {
     ops.push(`BT ${font} ${size} Tf ${x.toFixed(1)} ${yPos.toFixed(1)} Td (${esc(text)}) Tj ET`);
   };
 
-  const drawCentered = (
+  const drawLink = (
     text: string,
+    x: number,
     yPos: number,
-    font: "/F1" | "/F2" | "/F3" = "/F1",
-    size = 9.5
-  ) => {
-    const estWidth = text.length * size * 0.455;
-    const x = Math.max(L, (612 - estWidth) / 2);
+    url: string,
+    font: "/F1" | "/F2" = "/F1",
+    size = 9
+  ): number => {
+    const estWidth = text.length * size * 0.48;
+    ops.push("0.09 0.36 0.27 rg"); // subtle forest green link tint
     drawText(text, x, yPos, font, size);
+    ops.push("0 0 0 rg");
+    annots.push({ x1: x, y1: yPos - 2, x2: x + estWidth, y2: yPos + size, url });
+    return estWidth;
   };
 
-  const drawRight = (
-    text: string,
-    yPos: number,
-    font: "/F1" | "/F2" | "/F3" = "/F1",
-    size = 9
-  ) => {
+  const drawCentered = (text: string, yPos: number, font: "/F1" | "/F2" = "/F1", size = 9.5) => {
+    const estWidth = text.length * size * 0.46;
+    drawText(text, Math.max(L, (612 - estWidth) / 2), yPos, font, size);
+  };
+
+  const drawRight = (text: string, yPos: number, font: "/F1" | "/F2" | "/F3" = "/F1", size = 9) => {
     const estWidth = text.length * size * 0.46;
     drawText(text, Math.max(L, R - estWidth), yPos, font, size);
   };
 
-  const drawRule = (yPos: number, width = 0.7) => {
-    ops.push(`0.15 0.15 0.15 RG ${width} w ${L} ${yPos.toFixed(1)} m ${R} ${yPos.toFixed(1)} l S`);
-  };
-
   const drawSection = (title: string) => {
-    y -= 16;
+    y -= 15.5;
     drawText(title, L, y, "/F2", 11);
     y -= 3.5;
-    drawRule(y, 0.75);
+    ops.push(`0.15 0.15 0.15 RG 0.75 w ${L} ${y.toFixed(1)} m ${R} ${y.toFixed(1)} l S`);
     y -= 12.5;
   };
 
-  // Header (centered, classic LaTeX CV style)
+  // Header with real clickable Email, LinkedIn & GitHub
   drawCentered(PROFILE.fullName, y, "/F2", 19);
   y -= 15;
   drawCentered(variant.roleTitle, y, "/F1", 10);
   y -= 13;
-  drawCentered(
-    `${PROFILE.phone}  |  ${PROFILE.email}  |  LinkedIn  |  GitHub`,
-    y,
-    "/F1",
-    8.8
-  );
+
+  let hx = 132;
+  drawText(`${PROFILE.phone}  |  `, hx, y, "/F1", 8.8);
+  hx += (`${PROFILE.phone}  |  `).length * 4.25;
+  hx += drawLink(PROFILE.email, hx, y, `mailto:${PROFILE.email}`, "/F1", 8.8);
+  drawText("  |  ", hx, y, "/F1", 8.8);
+  hx += 18;
+  hx += drawLink("LinkedIn", hx, y, PROFILE.linkedin, "/F1", 8.8);
+  drawText("  |  ", hx, y, "/F1", 8.8);
+  hx += 18;
+  drawLink("GitHub", hx, y, PROFILE.github, "/F1", 8.8);
   y -= 6;
 
-  // Summary
   drawSection("Summary");
   for (const line of wrapText(variant.summary, 102)) {
-    drawText(line, L, y, "/F1", 9.4);
-    y -= 12;
+    drawText(line, L, y, "/F1", 9.3);
+    y -= 11.8;
   }
 
-  // Education
   drawSection("Education");
   drawText(EDUCATION.school, L, y, "/F2", 9.8);
-  drawRight("Jul 2023 - Present", y, "/F1", 9.2);
+  drawRight("Jul 2023 - Present", y, "/F1", 9.1);
   y -= 12;
   drawText(EDUCATION.degree, L, y, "/F1", 9.3);
-  drawRight(EDUCATION.location, y, "/F1", 9.2);
+  drawRight(EDUCATION.location, y, "/F1", 9.1);
   y -= 12;
   drawText(`CGPA: ${EDUCATION.cgpa}`, L, y, "/F1", 9.3);
-  drawRight("Expected Graduation: 2027", y, "/F1", 9.2);
+  drawRight("Expected Graduation: 2027", y, "/F1", 9.1);
   y -= 4;
 
-  // Projects (exact ordering per role variant!)
   drawSection("Projects");
   for (const slug of variant.projectOrder) {
     const p = RESUME_PROJECTS_EXACT[slug];
-    drawText(`${p.title}  |  Live  |  GitHub`, L, y, "/F2", 9.6);
-    drawRight(p.stackLine, y, "/F3", 8.8);
-    y -= 12.5;
+    const titlePrefix = `${p.title}  `;
+    drawText(titlePrefix, L, y, "/F2", 9.5);
+    let lx = L + titlePrefix.length * 4.75;
+    if (p.liveUrl) {
+      drawText("|  ", lx, y, "/F1", 8.8);
+      lx += 9;
+      lx += drawLink("Live", lx, y, p.liveUrl, "/F2", 8.8);
+      drawText("  ", lx, y, "/F1", 8.8);
+      lx += 6;
+    }
+    drawText("|  ", lx, y, "/F1", 8.8);
+    lx += 9;
+    drawLink("GitHub", lx, y, p.repoUrl, "/F2", 8.8);
+    drawRight(p.stackLine, y, "/F3", 8.7);
+    y -= 12.2;
 
     for (const bullet of p.bullets) {
       const wrapped = wrapText(bullet, 98);
       wrapped.forEach((line, idx) => {
-        if (idx === 0) {
-          drawText("*", L + 6, y, "/F2", 8.5);
-        }
-        drawText(line, L + 16, y, "/F1", 9.1);
-        y -= 11.4;
+        if (idx === 0) drawText("*", L + 6, y, "/F2", 8.5);
+        drawText(line, L + 16, y, "/F1", 9.0);
+        y -= 11.2;
       });
     }
     y -= 5;
   }
 
-  // Technical Skills (exact ordering per role variant!)
   drawSection("Technical Skills");
   const skillMap = new Map(RESUME_SKILLS_EXACT.map((s) => [s.label, s]));
   for (const label of variant.skillOrder) {
@@ -153,47 +169,58 @@ function buildExactLatexPdf(variant: ResumeVariant): Buffer {
     if (!s) continue;
     const prefix = `${s.label}: `;
     drawText(prefix, L, y, "/F2", 9.2);
-    const valueX = L + prefix.length * 4.55;
-    drawText(s.value, valueX, y, "/F1", 9.1);
-    y -= 12;
+    drawText(s.value, L + prefix.length * 4.65, y, "/F1", 9.0);
+    y -= 11.8;
   }
 
-  // Certifications
   drawSection("Certifications");
   for (const c of CERTIFICATIONS) {
-    drawText(c.title, L, y, "/F2", 9.2);
-    drawText(`- ${c.issuer}`, L + c.title.length * 4.85 + 6, y, "/F1", 9.0);
-    drawRight(c.date, y, "/F1", 9.0);
-    y -= 12;
+    drawText(c.title, L, y, "/F2", 9.1);
+    drawText(`- ${c.issuer}`, L + c.title.length * 4.8 + 8, y, "/F1", 8.9);
+    drawRight(c.date, y, "/F1", 8.9);
+    y -= 11.8;
   }
 
-  // Achievements
   drawSection("Achievements");
   for (const a of ACHIEVEMENTS) {
     if (a.date === "Ongoing") {
-      const line = `Solved 800+ competitive programming problems across LeetCode, Codeforces, CodeChef, HackerRank, InterviewBit and SPOJ.`;
+      const line =
+        "Solved 800+ competitive programming problems across LeetCode, Codeforces, CodeChef, HackerRank, InterviewBit and SPOJ.";
       for (const wl of wrapText(line, 102)) {
-        drawText(wl, L, y, "/F1", 9.1);
-        y -= 11.5;
+        drawText(wl, L, y, "/F1", 9.0);
+        y -= 11.4;
       }
     } else {
-      drawText(a.title, L, y, "/F2", 9.2);
-      drawText(`- ${a.issuer}`, L + a.title.length * 4.75 + 8, y, "/F1", 8.9);
-      drawRight(a.date, y, "/F1", 9.0);
-      y -= 12;
+      drawText(a.title, L, y, "/F2", 9.1);
+      drawText(`- ${a.issuer}`, L + a.title.length * 4.75 + 8, y, "/F1", 8.8);
+      drawRight(a.date, y, "/F1", 8.9);
+      y -= 11.8;
     }
   }
 
   const streamContent = ops.join("\n");
-  const objects = [
+  const objects: string[] = [
     "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj",
     "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj",
-    "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R >> endobj",
-    "4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >> endobj",
-    "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Times-Bold >> endobj",
-    "6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Times-Italic >> endobj",
-    `7 0 obj << /Length ${Buffer.byteLength(streamContent, "utf8")} >> stream\n${streamContent}\nendstream endobj`,
   ];
+
+  // Build annotation object IDs starting at 8
+  const annotIds = annots.map((_, idx) => `${8 + idx} 0 R`).join(" ");
+  objects.push(
+    `3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R /Annots [${annotIds}] >> endobj`
+  );
+  objects.push("4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >> endobj");
+  objects.push("5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Times-Bold >> endobj");
+  objects.push("6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Times-Italic >> endobj");
+  objects.push(
+    `7 0 obj << /Length ${Buffer.byteLength(streamContent, "utf8")} >> stream\n${streamContent}\nendstream endobj`
+  );
+
+  annots.forEach((a, idx) => {
+    objects.push(
+      `${8 + idx} 0 obj << /Type /Annot /Subtype /Link /Rect [${a.x1.toFixed(1)} ${a.y1.toFixed(1)} ${a.x2.toFixed(1)} ${a.y2.toFixed(1)}] /Border [0 0 0] /A << /S /URI /URI (${esc(a.url)}) >> >> endobj`
+    );
+  });
 
   let pdf = "%PDF-1.4\n";
   const offsets: number[] = [0];
@@ -214,18 +241,21 @@ function buildExactLatexPdf(variant: ResumeVariant): Buffer {
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const variantParam = (url.searchParams.get("variant") || "ai").toLowerCase();
+  const isDownload = url.searchParams.get("download") === "1";
   const variant = REAL_RESUMES.find((r) => r.id === variantParam) ?? REAL_RESUMES[0];
 
-  // Track views softly
-  void prisma.portfolioMetric
-    .upsert({
-      where: { key: "resume_downloads" },
-      update: { value: { increment: 1 } },
-      create: { key: "resume_downloads", label: "Resume views", value: 1 },
+  // Track preview vs download separately when DB is configured
+  void prisma.portfolioEvent
+    .create({
+      data: {
+        type: isDownload ? "RESUME_DOWNLOAD" : "RESUME_PREVIEW",
+        target: variant.id,
+      },
     })
     .catch(() => undefined);
 
-  // If Akash places his untouched PDF at public/resume.pdf (or resume-ai.pdf, etc.), serve it directly!
+  const disposition = isDownload ? "attachment" : "inline";
+
   const candidateFiles = [
     path.join(process.cwd(), "public", `resume-${variant.id}.pdf`),
     path.join(process.cwd(), "public", "resume.pdf"),
@@ -237,19 +267,19 @@ export async function GET(req: Request) {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
-          "Content-Disposition": `inline; filename="Akash_Kumar_${variant.id}_Resume.pdf"`,
+          "Content-Disposition": `${disposition}; filename="${variant.filename}"`,
           "Cache-Control": "no-store",
         },
       });
     }
   }
 
-  const pdfBuffer = buildExactLatexPdf(variant);
+  const pdfBuffer = buildResumePdf(variant);
   return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="Akash_Kumar_${variant.id}_Resume.pdf"`,
+      "Content-Disposition": `${disposition}; filename="${variant.filename}"`,
       "Cache-Control": "no-store",
     },
   });

@@ -6,7 +6,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw, Trophy } from "lu
 type Grid = number[][];
 
 const TILE_COLORS: Record<number, string> = {
-  0: "bg-paper-sub text-transparent",
+  0: "bg-surface-sub text-transparent",
   2: "bg-zinc-200 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100",
   4: "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200",
   8: "bg-orange-400 text-white",
@@ -194,10 +194,10 @@ export function Game2048() {
         onClick={() => setFocused(true)}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
-        className={`relative grid w-full max-w-[284px] grid-cols-4 gap-2 overflow-hidden rounded-2xl border p-2.5 outline-none transition-colors ${
+        className={`relative grid w-full max-w-[284px] grid-cols-4 gap-2 overflow-hidden rounded-lg border p-2.5 outline-none transition-colors ${
           focused
-            ? "border-blue-500/60 bg-paper ring-2 ring-blue-500/15"
-            : "border-border-soft bg-paper"
+            ? "border-accent bg-paper ring-2 ring-accent/20"
+            : "border-line bg-paper"
         }`}
       >
         {grid.flatMap((row, r) =>
@@ -251,14 +251,14 @@ export function Game2048() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-center">
-          <div className="rounded-xl border border-border-soft bg-paper p-2.5">
-            <p className="tabular-mono text-lg font-bold text-orange-600 dark:text-orange-400">
+          <div className="rounded-md border border-line bg-paper p-2.5">
+            <p className="font-tech text-lg font-bold text-ink">
               {score}
             </p>
             <p className="text-[11px] text-ink-muted">Score</p>
           </div>
-          <div className="rounded-xl border border-border-soft bg-paper p-2.5">
-            <p className="tabular-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="rounded-md border border-line bg-paper p-2.5">
+            <p className="font-tech text-lg font-bold text-accent">
               {best}
             </p>
             <p className="text-[11px] text-ink-muted">Best</p>
@@ -267,17 +267,17 @@ export function Game2048() {
 
         <div className="grid w-fit grid-cols-3 gap-1.5">
           <div />
-          <button type="button" onClick={() => move("U")} disabled={gameOver} className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-soft bg-paper text-ink hover:border-border-strong hover:bg-card disabled:opacity-40" aria-label="Move up">
+          <button type="button" onClick={() => move("U")} disabled={gameOver} className="flex h-9 w-9 items-center justify-center rounded-md border border-line bg-paper text-ink hover:border-line-strong hover:bg-surface disabled:opacity-40" aria-label="Move up">
             <ArrowUp className="h-4 w-4" />
           </button>
           <div />
-          <button type="button" onClick={() => move("L")} disabled={gameOver} className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-soft bg-paper text-ink hover:border-border-strong hover:bg-card disabled:opacity-40" aria-label="Move left">
+          <button type="button" onClick={() => move("L")} disabled={gameOver} className="flex h-9 w-9 items-center justify-center rounded-md border border-line bg-paper text-ink hover:border-line-strong hover:bg-surface disabled:opacity-40" aria-label="Move left">
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => move("D")} disabled={gameOver} className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-soft bg-paper text-ink hover:border-border-strong hover:bg-card disabled:opacity-40" aria-label="Move down">
+          <button type="button" onClick={() => move("D")} disabled={gameOver} className="flex h-9 w-9 items-center justify-center rounded-md border border-line bg-paper text-ink hover:border-line-strong hover:bg-surface disabled:opacity-40" aria-label="Move down">
             <ArrowDown className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => move("R")} disabled={gameOver} className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-soft bg-paper text-ink hover:border-border-strong hover:bg-card disabled:opacity-40" aria-label="Move right">
+          <button type="button" onClick={() => move("R")} disabled={gameOver} className="flex h-9 w-9 items-center justify-center rounded-md border border-line bg-paper text-ink hover:border-line-strong hover:bg-surface disabled:opacity-40" aria-label="Move right">
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -285,7 +285,7 @@ export function Game2048() {
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-paper px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-card"
+          className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-paper px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           New game

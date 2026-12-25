@@ -142,14 +142,14 @@ export function TicTacToeGame() {
               type="button"
               disabled={Boolean(cell || winner || isDraw)}
               onClick={() => handlePlay(idx)}
-              className={`flex h-20 items-center justify-center rounded-xl border text-3xl font-bold transition-all active:scale-95 ${
+              className={`flex h-20 items-center justify-center rounded-md border text-3xl font-bold transition-all active:scale-95 ${
                 isWin
-                  ? "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                  ? "border-accent bg-accent-soft text-accent"
                   : cell === "X"
-                  ? "border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                  ? "border-accent/35 bg-accent-soft/60 text-accent"
                   : cell === "O"
-                  ? "border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400"
-                  : "border-border-soft bg-paper hover:border-border-strong hover:bg-card"
+                  ? "border-line-strong bg-surface-sub text-ink"
+                  : "border-line bg-paper hover:border-line-strong hover:bg-surface"
               }`}
               aria-label={`Cell ${idx + 1}`}
             >
@@ -168,16 +168,16 @@ export function TicTacToeGame() {
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl border border-border-soft bg-paper p-2.5">
-            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{scores.wins}</p>
+          <div className="rounded-md border border-line bg-paper p-2.5">
+            <p className="font-tech text-lg font-bold text-accent">{scores.wins}</p>
             <p className="text-[11px] text-ink-muted">You</p>
           </div>
-          <div className="rounded-xl border border-border-soft bg-paper p-2.5">
-            <p className="text-lg font-bold text-ink">{scores.draws}</p>
+          <div className="rounded-md border border-line bg-paper p-2.5">
+            <p className="font-tech text-lg font-bold text-ink">{scores.draws}</p>
             <p className="text-[11px] text-ink-muted">Draw</p>
           </div>
-          <div className="rounded-xl border border-border-soft bg-paper p-2.5">
-            <p className="text-lg font-bold text-orange-600 dark:text-orange-400">{scores.losses}</p>
+          <div className="rounded-md border border-line bg-paper p-2.5">
+            <p className="font-tech text-lg font-bold text-ink-secondary">{scores.losses}</p>
             <p className="text-[11px] text-ink-muted">AI</p>
           </div>
         </div>
@@ -189,8 +189,8 @@ export function TicTacToeGame() {
               : winner === "O"
               ? "border-orange-500/40 bg-orange-500/10 text-orange-700 dark:text-orange-300"
               : isDraw
-              ? "border-border-strong bg-paper text-ink"
-              : "border-border-soft bg-paper text-ink"
+              ? "border-line-strong bg-paper text-ink"
+              : "border-line bg-paper text-ink"
           }`}
         >
           {winner === "X"
@@ -207,7 +207,7 @@ export function TicTacToeGame() {
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-paper px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-card"
+          className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-paper px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           New round

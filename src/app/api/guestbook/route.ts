@@ -3,12 +3,9 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp, hashIp } from "@/lib/rate-limit";
 
-const BANNED_TERMS = ["http://", "https://", "crypto", "casino", "telegram", "whatsapp"];
-
 const guestbookSchema = z.object({
   author: z.string().trim().min(2, "Please enter your name.").max(48),
   role: z.string().trim().max(56).optional().default(""),
-  tag: z.string().trim().max(24).optional().default("Note"),
   message: z.string().trim().min(6, "Please write at least a short note.").max(260),
   website: z.string().max(0).optional().default(""),
 });
@@ -18,20 +15,23 @@ export async function GET() {
     const entries = await prisma.guestbookEntry.findMany({
       where: { approved: true },
       orderBy: { createdAt: "desc" },
-      take: 24,
+      take: 20,
       select: {
         id: true,
         author: true,
         role: true,
-        tag: true,
         message: true,
         createdAt: true,
       },
     });
-    return NextResponse.json({ entries });
+    return NextResponse.json({ entries, available: true });
   } catch (err) {
     console.error("[api/guestbook GET]", err);
-    return NextResponse.json({ entries: [] }, { status: 200 });
+    // Honest outage status instead of pretending there are 0 entries
+    return NextResponse.json(
+      { error: "Guestbook database is not configured or temporarily unavailable.", available: false },
+      { status: 503 }
+    );
   }
 }
 
@@ -59,42 +59,32 @@ export async function POST(req: Request) {
       );
     }
 
-    const lowerMsg = parsed.data.message.toLowerCase();
-    const flagged = BANNED_TERMS.some((term) => lowerMsg.includes(term));
-
     const entry = await prisma.guestbookEntry.create({
       data: {
         author: parsed.data.author,
         role: parsed.data.role || null,
-        tag: parsed.data.tag || "Note",
+        tag: "Note",
         message: parsed.data.message,
-        approved: !flagged,
+        approved: false, // Requires explicit moderation before public display
         ipHash: hashIp(ip),
       },
-      select: {
-        id: true,
-        author: true,
-        role: true,
-        tag: true,
-        message: true,
-        createdAt: true,
-        approved: true,
-      },
+      select: { id: true, createdAt: true },
     });
 
     return NextResponse.json(
       {
         ok: true,
-        entry,
-        moderated: flagged,
-        message: flagged
-          ? "Thanks — your note is waiting for quick review."
-          : "Thanks for leaving a note.",
+        id: entry.id,
+        moderated: true,
+        message: "Thanks — your note has been submitted for quick review before appearing publicly.",
       },
       { status: 201 }
     );
   } catch (err) {
     console.error("[api/guestbook POST]", err);
-    return NextResponse.json({ error: "Couldn't save your note right now." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Database unavailable right now. Please try again later." },
+      { status: 503 }
+    );
   }
 }

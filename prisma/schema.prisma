@@ -2,65 +2,47 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// Local dev uses SQLite for zero-config execution.
-// For PostgreSQL on Vercel / Railway / Neon, change provider to "postgresql".
+// Production PostgreSQL schema (Neon / Supabase / Railway).
+// Avoid SQLite on Vercel serverless functions (ephemeral/read-only filesystem).
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
 model ContactSubmission {
-  id        String   @id @default(cuid())
-  name      String
-  email     String
-  company   String?
-  roleType  String   @default("ENGINEERING_ROLE")
-  message   String
-  ipHash    String?
-  status    String   @default("NEW")
-  createdAt DateTime @default(now())
+  id                 String   @id @default(cuid())
+  name               String
+  email              String
+  company            String?
+  roleType           String   @default("ENGINEERING_ROLE")
+  message            String
+  ipHash             String?
+  status             String   @default("NEW")
+  notificationStatus String   @default("PENDING") // PENDING | SENT | FAILED | SKIPPED_UNCONFIGURED
+  notificationError  String?
+  createdAt          DateTime @default(now())
 
   @@index([createdAt])
 }
 
 model GuestbookEntry {
-  id          String   @id @default(cuid())
-  author      String
-  role        String?
-  tag         String   @default("SYSTEMS")
-  message     String
-  endorseKey  String?
-  approved    Boolean  @default(true)
-  ipHash      String?
-  createdAt   DateTime @default(now())
-
-  @@index([createdAt])
-}
-
-model PortfolioMetric {
   id        String   @id @default(cuid())
-  key       String   @unique
-  label     String
-  value     Int      @default(0)
-  updatedAt DateTime @updatedAt
-}
-
-model ProjectView {
-  id        String   @id @default(cuid())
-  slug      String   @unique
-  title     String
-  views     Int      @default(0)
-  blueprints Int     @default(0)
-  updatedAt DateTime @updatedAt
-}
-
-model AskQueryLog {
-  id        String   @id @default(cuid())
-  question  String
-  matched   String?
-  mode      String   @default("local-rag")
-  latencyMs Int      @default(0)
+  author    String
+  role      String?
+  tag       String   @default("Note")
+  message   String
+  approved  Boolean  @default(false) // Require moderation before public display
+  ipHash    String?
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+model PortfolioEvent {
+  id        String   @id @default(cuid())
+  type      String   // RESUME_PREVIEW | RESUME_DOWNLOAD | PROJECT_VIEW | AI_QUERY
+  target    String?
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
 }

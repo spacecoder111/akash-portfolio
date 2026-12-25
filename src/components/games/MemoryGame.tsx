@@ -109,12 +109,12 @@ export function MemoryGame() {
               key={card.uid}
               type="button"
               onClick={() => flip(idx)}
-              className={`flex h-16 flex-col items-center justify-center rounded-xl border transition-all active:scale-95 ${
+              className={`flex h-16 flex-col items-center justify-center rounded-md border transition-all active:scale-95 ${
                 isDone
-                  ? "border-emerald-500/40 bg-emerald-500/10"
+                  ? "border-accent/50 bg-accent-soft"
                   : isOpen
-                  ? "border-blue-500/50 bg-card shadow-sm"
-                  : "border-border-soft bg-paper hover:border-border-strong hover:bg-card"
+                  ? "border-line-strong bg-surface"
+                  : "border-line bg-paper hover:border-line-strong hover:bg-surface"
               }`}
               aria-label={isOpen ? card.label : "Hidden card"}
             >
@@ -142,18 +142,18 @@ export function MemoryGame() {
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl border border-border-soft bg-paper p-2.5">
-            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{moves}</p>
+          <div className="rounded-md border border-line bg-paper p-2.5">
+            <p className="font-tech text-lg font-bold text-ink">{moves}</p>
             <p className="text-[11px] text-ink-muted">Moves</p>
           </div>
-          <div className="rounded-xl border border-border-soft bg-paper p-2.5">
-            <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="rounded-md border border-line bg-paper p-2.5">
+            <p className="font-tech text-lg font-bold text-accent">
               {matched.length}/{SYMBOLS.length}
             </p>
             <p className="text-[11px] text-ink-muted">Pairs</p>
           </div>
-          <div className="rounded-xl border border-border-soft bg-paper p-2.5">
-            <p className="tabular-mono text-lg font-bold text-ink">{seconds}s</p>
+          <div className="rounded-md border border-line bg-paper p-2.5">
+            <p className="font-tech text-lg font-bold text-ink">{seconds}s</p>
             <p className="text-[11px] text-ink-muted">Time</p>
           </div>
         </div>
@@ -167,7 +167,7 @@ export function MemoryGame() {
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-paper px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-card"
+          className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-paper px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Shuffle board
