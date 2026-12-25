@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
+export const dynamic = "force-static";
 
-export function GET() {
-  return new ImageResponse(
+export async function GET() {
+  const image = new ImageResponse(
     (
       <div
         style={{
@@ -15,8 +16,7 @@ export function GET() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 80px",
-          fontFamily: "system-ui, -apple-system, sans-serif",
-          border: "1px solid #30332D",
+          fontFamily: "sans-serif",
         }}
       >
         <div
@@ -24,34 +24,42 @@ export function GET() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            fontSize: 22,
-            color: "#9ED9B9",
-            letterSpacing: "0.02em",
+            width: "100%",
+            fontSize: 24,
           }}
         >
-          <span>Akash Kumar</span>
+          <span style={{ color: "#9ED9B9", fontWeight: 600 }}>Akash Kumar</span>
           <span style={{ color: "#82877D" }}>meetakash-ai.vercel.app</span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 24,
+          }}
+        >
           <div
             style={{
-              fontSize: 72,
-              fontWeight: 600,
+              display: "flex",
+              flexDirection: "column",
+              fontSize: 76,
+              fontWeight: 700,
               lineHeight: 1.05,
               letterSpacing: "-0.03em",
-              maxWidth: 960,
             }}
           >
-            I build software that makes{" "}
-            <span style={{ color: "#9ED9B9", fontStyle: "italic" }}>AI useful.</span>
+            <span style={{ color: "#F2F2ED" }}>I build software that</span>
+            <div style={{ display: "flex", gap: 18 }}>
+              <span style={{ color: "#F2F2ED" }}>makes</span>
+              <span style={{ color: "#9ED9B9", fontStyle: "italic" }}>AI useful.</span>
+            </div>
           </div>
           <div
             style={{
+              display: "flex",
               fontSize: 28,
               color: "#B0B4AB",
-              maxWidth: 820,
-              lineHeight: 1.4,
             }}
           >
             AI agents, document intelligence, and Java/Python backend systems.
@@ -61,7 +69,7 @@ export function GET() {
         <div
           style={{
             display: "flex",
-            gap: 28,
+            gap: 24,
             fontSize: 20,
             color: "#82877D",
             borderTop: "1px solid #30332D",
@@ -83,4 +91,13 @@ export function GET() {
       height: 630,
     }
   );
+
+  const png = await image.arrayBuffer();
+  return new Response(png, {
+    status: 200,
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": "public, max-age=86400, s-maxage=604800",
+    },
+  });
 }
