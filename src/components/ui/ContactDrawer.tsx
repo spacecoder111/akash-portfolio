@@ -307,7 +307,15 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
                     : "border-red-500/35 bg-red-500/10 text-red-700 dark:text-red-300"
                 }`}
               >
-                {result.text}
+                <p>{result.text}</p>
+                {!result.ok && (
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="mt-1.5 inline-block font-medium underline underline-offset-2"
+                  >
+                    Email {PROFILE.email} directly →
+                  </a>
+                )}
               </div>
             )}
 

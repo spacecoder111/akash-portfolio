@@ -14,6 +14,7 @@ interface ChatMessage {
   mode?: "gemini" | "local-search";
   modelUsed?: string;
   warning?: string;
+  cached?: boolean;
   latencyMs?: number;
 }
 
@@ -78,6 +79,7 @@ export function AskTwinDrawer({
             mode: data.mode,
             modelUsed: data.modelUsed,
             warning: data.warning,
+            cached: Boolean(data.cached),
             latencyMs: typeof data.latencyMs === "number" ? data.latencyMs : undefined,
           },
         ]);
@@ -250,7 +252,9 @@ export function AskTwinDrawer({
                             : "Local portfolio search"}
                         </span>
                         {typeof msg.latencyMs === "number" && (
-                          <span>{msg.latencyMs}ms</span>
+                          <span>
+                            {msg.latencyMs}ms{msg.cached ? " · cached" : ""}
+                          </span>
                         )}
                       </div>
                     )}

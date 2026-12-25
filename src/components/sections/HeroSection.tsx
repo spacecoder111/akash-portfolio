@@ -7,8 +7,8 @@ import { AuraMiniDemo } from "@/components/ui/AuraMiniDemo";
 
 export function HeroSection({ onOpenResume }: { onOpenResume: () => void }) {
   return (
-    <section className="mx-auto max-w-[1200px] px-5 pb-20 pt-14 sm:px-8 sm:pb-28 sm:pt-20">
-      <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+    <section className="mx-auto max-w-[1200px] px-5 pb-20 pt-14 sm:px-8 sm:pb-28 sm:pt-24">
+      <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
         {/* Editorial Introduction */}
         <div className="lg:col-span-7">
           <p className="font-tech text-xs text-accent">
@@ -45,6 +45,13 @@ export function HeroSection({ onOpenResume }: { onOpenResume: () => void }) {
               View résumé
               <ArrowDown className="h-4 w-4" />
             </button>
+
+            <a
+              href="/api/resume?variant=ai&download=1"
+              className="font-tech px-2 py-1 text-xs text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+            >
+              PDF ↓
+            </a>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-secondary">

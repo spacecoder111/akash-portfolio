@@ -58,7 +58,7 @@ export function Navbar({
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
@@ -77,24 +77,17 @@ export function Navbar({
             </button>
           </nav>
 
-          {/* Right Controls */}
+          {/* Right Controls — unified Search / Ask AI trigger keeps top bar calm */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onOpenCommand}
-              className="hidden items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs text-ink-secondary transition-colors hover:border-line-strong hover:text-ink lg:inline-flex"
-              aria-label="Search site"
+              className="hidden items-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-xs text-ink-secondary transition-colors hover:border-accent hover:text-ink sm:inline-flex"
+              aria-label="Search site or ask AI assistant"
             >
               <Search className="h-3.5 w-3.5" />
-              <span className="font-tech text-[11px]">⌘K</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenAsk}
-              className="hidden rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent sm:inline-flex"
-            >
-              Ask AI
+              <span className="hidden lg:inline">Search · Ask AI</span>
+              <span className="font-tech text-[10px] text-ink-muted">⌘K</span>
             </button>
 
             <button

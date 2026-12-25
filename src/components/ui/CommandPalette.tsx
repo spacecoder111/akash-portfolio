@@ -57,6 +57,17 @@ export function CommandPalette({
     };
 
     return [
+      {
+        id: "act-ask",
+        group: "Assistant",
+        label: "Ask AI Assistant / Match a role",
+        hint: "Grounded portfolio Q&A",
+        icon: <MessageSquare className="h-4 w-4 text-accent" />,
+        action: () => {
+          onClose();
+          onOpenAsk();
+        },
+      },
       ...PROJECTS.map((p) => ({
         id: `project-${p.slug}`,
         group: "Case Studies",
@@ -98,17 +109,6 @@ export function CommandPalette({
         action: () => {
           onClose();
           onOpenResume();
-        },
-      },
-      {
-        id: "act-ask",
-        group: "Actions",
-        label: "Ask AI Assistant / Match a role",
-        hint: "Grounded portfolio search",
-        icon: <MessageSquare className="h-4 w-4 text-accent" />,
-        action: () => {
-          onClose();
-          onOpenAsk();
         },
       },
       {
